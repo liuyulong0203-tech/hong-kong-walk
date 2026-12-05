@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(spec,context,next){try{return next(spec,context);}catch(e){if(spec.startsWith('.')&&!/\.[a-z]+$/i.test(spec))return next(spec+'.ts',context);throw e;}}});
+const T=await import('three'),{createCityLife}=await import('./app/city-life.ts');
+const paths=JSON.parse(fs.readFileSync('public/city/activity-paths.json')),boats=JSON.parse(fs.readFileSync('public/city/boat-paths.json'));
+const life=createCityLife(paths,boats);const counts=life.stats();for(const kind of ['sedan','taxi','suv','bus','person','tram','ferry','launch','workboat'])assert(counts[kind]>0,kind+' missing');
+const view=new T.Vector3(0,20,0),before=life.debugSnapshot();for(let i=0;i<120;i++)life.update(1/30,view);const after=life.debugSnapshot();const moved=after.filter((a,i)=>a.position.some((v,j)=>Math.abs(v-before[i].position[j])>.05)).length;assert(moved>after.length*.85);
+life.setPaused(true);for(let i=0;i<30;i++)life.update(1/30,view);assert.deepEqual(life.debugSnapshot(),after,'pause must preserve all poses');life.setPaused(false);life.update(1/30,view);assert.notDeepEqual(life.debugSnapshot(),after,'resume must move actors');
+life.setExporting(true);let instanceTotal=0,meshes=0;life.root.traverse(o=>{if(o.isMesh){meshes++;const p=o.geometry.attributes.position;for(const n of p.array)assert(Number.isFinite(n));if(o.isInstancedMesh){instanceTotal+=o.count;assert(o.count<=o.instanceMatrix.count);for(const n of o.instanceMatrix.array)assert(Number.isFinite(n));}}});
+const frozen=life.debugSnapshot();life.update(.05,view);assert.deepEqual(life.debugSnapshot(),frozen,'export must freeze animation buffers');
+globalThis.FileReader=class{readAsArrayBuffer(blob){blob.arrayBuffer().then(b=>{this.result=b;this.onloadend?.();});}readAsDataURL(blob){blob.arrayBuffer().then(b=>{this.result=`data:${blob.type};base64,${Buffer.from(b).toString('base64')}`;this.onloadend?.();});}};
+const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+const exported=await new GLTFExporter().parseAsync(life.root,{binary:true});assert(exported instanceof ArrayBuffer);const loaded=await new GLTFLoader().parseAsync(exported,'');assert(loaded.scene.children.length>0);let importedInstances=0;loaded.scene.traverse(o=>{if(o.isInstancedMesh)importedInstances+=o.count;});assert.equal(importedInstances,instanceTotal,'GLB must retain all instanced actors');
+fs.writeFileSync('../hong-kong-city-life.glb',Buffer.from(exported));life.setExporting(false);
+console.log(JSON.stringify({counts,moved,actors:after.length,meshes,instanceTotal,glbMB:+(exported.byteLength/1e6).toFixed(2),motionPauseResume:'PASS',instanceMatrices:'PASS',exportRoundTrip:'PASS'}));

@@ -1,0 +1,6 @@
+.landmark-scene { height: 100dvh; width: 100%; }
+.landmark-scene canvas { display: block; touch-action: none; }
+.landmark-note { position: fixed; bottom: 1rem; left: 1rem; right: auto; max-width: min(24rem, 90vw); padding: 1rem; background: #11262deb; color: #f0f7f8; border-radius: .65rem; }
+.landmark-note h1 { font-size: 1.35rem; font-weight: 650; }
+.landmark-note p, .landmark-note small { display: block; margin-top: .3rem; }
+.landmark-note a { display: inline-block; margin: .6rem 0; text-decoration: underline; color: #94e3d6; }
