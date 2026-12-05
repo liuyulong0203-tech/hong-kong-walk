@@ -1,0 +1,30 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,f);
+const T=require('three'),{buildFairmont}=require('../app/fairmont-model.ts'),model=buildFairmont();
+model.updateMatrixWorld(true);
+const near=(a,b)=>assert(Math.abs(a-b)<2e-5,`${a} differs from ${b}`);
+const mesh=name=>{const m=model.children.find(o=>o.name===name);assert(m,`missing ${name}`);return m;};
+const heights=name=>Array.from(mesh(name).geometry.attributes.position.array).filter((_,i)=>i%3===1);
+const glass=heights('Architectural_Glass_Fairmont');
+near(Math.min(...glass),17);near(Math.max(...glass),104.7);
+const lobby=heights('Architectural_Glass_Fairmont_lobby');
+near(Math.min(...lobby),.093);near(Math.max(...lobby),15.977);
+const silver=heights('Fairmont_silver_column_cladding').filter(y=>y<30);
+near(Math.min(...silver),0);near(Math.max(...silver),17);
+assert(silver.filter(y=>Math.abs(y-17)<1e-5).length>=100,'silver columns must reach the new soffit across the perimeter');
+const bands=heights('Fairmont_dark_mechanical_band'),originalBand=9.3+(104.7-9.3)/28*18.5;
+near(Math.min(...bands),originalBand-1.45);
+const trim=heights('Fairmont_bronze_black_mullions');
+near(Math.min(...trim),16.8);
+for(const j of[3,10,18,28])assert(trim.some(y=>Math.abs(y-(9.3+j*(104.7-9.3)/28+.0375))<2e-5),'an upper floor datum moved');
+const stone=mesh('Fairmont_entrance_granite'),ray=new T.Raycaster(new T.Vector3(0,20,0),new T.Vector3(0,-1,0),0,20),hits=ray.intersectObject(stone);
+assert(hits.length>0,'new ceiling must close the podium');
+near(hits[0].point.y,16.78);
+assert(!hits.some(h=>Math.abs(h.point.y-9.08)<.01),'old soffit must be removed');
+const stoneY=heights('Fairmont_entrance_granite');
+for(const y of[3.19,3.71])assert(stoneY.some(n=>Math.abs(n-y)<1e-5),'pedestrian entrance canopy must keep its ground datum');
+let vertices=0;
+for(const m of model.children){const p=m.geometry.attributes.position;vertices+=p.count;for(const v of p.array)assert(Number.isFinite(v),'invalid geometry coordinate');}
+const bounds=new T.Box3().setFromObject(model);
+near(bounds.max.y,105); // The existing rooftop plant extends 0.3 m above the 104.7 m facade.
+console.log(JSON.stringify({fairmontColonnade:'passed',localHeight:17,facadeWorldElevation:22.5,ceilingWorldElevation:22.28,raise:7.7,towerFacadeWorldTop:110.2,upperFloorDatums:'retained',oldCeiling:'removed',vertices}));

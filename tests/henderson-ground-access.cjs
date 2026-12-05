@@ -1,0 +1,34 @@
+const fs=require('fs'),assert=require('assert'),path=require('path'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,f);
+const T=require('three'),{HENDERSON:H,hendersonPlan,buildHenderson}=require('../app/henderson-model.ts'),{hendersonPodiumSurface,buildHendersonPodium}=require('../app/henderson-podium.ts'),{hendersonGroundAccess}=require('../app/henderson-ground-access.ts'),{hendersonAccessSurface,hendersonAccessLayout,hendersonAccessPoint}=require('../app/henderson-access.ts'),{HENDERSON_LOWER_OPENINGS}=require('../app/henderson-lower-lobby.ts');
+const read=f=>JSON.parse(fs.readFileSync(root+'/public/city/'+f)),floats=f=>{const b=fs.readFileSync(root+'/public/city/'+f);return new Float32Array(b.buffer,b.byteOffset,b.byteLength/4);},env=read('environment.json'),terrain=require('../app/city-model.ts').terrainHeight,street=read('streetscape.json'),roads=read('road-surfaces.json');
+const layers=[{name:'site',p:floats('terrain-surface.bin')},...street.grassFiles.map(f=>({name:'site',p:floats(f)})),...roads.layers.filter(l=>['sidewalk','curb'].includes(l.name)).map(l=>({name:'site',p:floats(l.file)}))],site=require('../app/road-surface.ts').createRenderedRoadSurface(layers,25,['site']);
+const ground=(x,z)=>(site.height(x,z,terrain(env,x,z))??terrain(env,x,z))+.025,plan=hendersonPlan(),lower=hendersonGroundAccess(H,plan,ground),podium=hendersonPodiumSurface(H,plan.getSpacedPoints(180)),access=hendersonAccessSurface(H);
+let walkSamples=0,maxRise=0;
+// The revised court is raised about one metre inside its retaining wall.
+// Interior circulation stays clear; only the dedicated stair entries cross it.
+// The broad enclosure is entered through its front door. Exterior circulation
+// turns around its left-front corner; it must not walk through the new glass.
+const door=HENDERSON_LOWER_OPENINGS[1],doorX=(door.min+door.max)/2;
+const groundRoutes=[[[-24.3,0],[-15.1,0],[-15.1,8.2],[0,8.2],[0,5.5],[-10,5.5]],[[doorX,5.5],[doorX,-5.6]], [[-14,8.2],[24.3,8.2]],[[-24.3,4],[-15.1,4]]];
+const segments=groundRoutes.flatMap(route=>route.slice(1).map((b,i)=>[route[i],b]));
+for(const [a,b] of segments){let previous;const steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.1);for(let i=0;i<=steps;i++){const x=T.MathUtils.lerp(a[0],b[0],i/steps),z=T.MathUtils.lerp(a[1],b[1],i/steps),p=lower.world(x,z),g=ground(p.x,p.z),expected=lower.landscape.height(p.x,p.z)??g,height=lower.height(p.x,p.z,expected)??g;assert(Math.abs(height-expected)<1e-8);assert(Math.abs(height-H.base)<1e-8);if(previous!==undefined)maxRise=Math.max(maxRise,Math.abs(height-previous));previous=height;for(const[dx,dz]of [[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3]]){assert.notEqual(lower.clear(p.x+dx,p.z+dz,height+.85),false,JSON.stringify({blockedGroundPath:x,z,dx,dz}));assert.equal(lower.blocked(p.x+dx,p.z+dz,height+.85),false);}walkSamples++;}}
+assert(maxRise<.25);assert.equal(lower.height(H.x,H.z,H.base+14),undefined);assert.equal(lower.clear(H.x,H.z,H.base+14+.85),undefined);
+for(const y of [H.base+14])for(const[x,z]of [[4,0],[4,4],[-6,4]]){const p=lower.world(x,z);assert.equal(lower.height(p.x,p.z,y),undefined);assert.equal(lower.blocked(p.x,p.z,y+.85),undefined);assert.equal(podium.height(p.x,p.z,y),y);assert(podium.canWalk(p.x,p.z,y+.85));}
+for(const[x,z]of [[-25,5],[8,21],[25,0]]){const p=lower.world(x,z);assert(lower.blocked(p.x,p.z,H.base+.5),'retaining wall remains solid');}
+for(const e of lower.landscape.entries)for(let i=0;i<6;i++){const a=T.MathUtils.lerp(e.end,e.start,(i+.5)/6),p=lower.world(e.axis==='x'?a:0,e.axis==='z'?a:0),h=lower.landscape.height(p.x,p.z);assert(h!==undefined);assert.equal(lower.clear(p.x,p.z,h+.85),true);}
+// The helix remains owned by its existing surface at every level.
+let spiralSamples=0;for(const q of hendersonAccessLayout().at(-1).points){const p=hendersonAccessPoint(q),w=lower.world(p.x,p.z);assert.equal(lower.height(w.x,w.z,H.base+p.y),undefined);assert(access.height(w.x,w.z,H.base+p.y)!==undefined);spiralSamples++;}
+const model=buildHendersonPodium(u=>plan.getPointAt(((u%1)+1)%1));model.position.set(H.x,H.base,H.z);model.rotation.y=H.yaw;model.updateMatrixWorld(true);
+const columns=model.children.filter(o=>o.name==='Henderson_plan_aligned_aluminium_column');assert.equal(columns.length,6);const ray=new T.Raycaster();let pierSamples=0;
+for(const [i,column]of columns.entries()){column.material.side=T.DoubleSide;const c=lower.columns[i],p=lower.world(c.x,c.z),floor=ground(p.x,p.z),bounds=new T.Box3().setFromObject(column);assert(bounds.min.y<floor-.25,JSON.stringify({floatingPier:i,bottom:bounds.min.y,ground:floor}));assert.equal(lower.blocked(p.x,p.z,floor+.85),true);
+ for(let a=0;a<Math.PI*2;a+=Math.PI/24){const dx=Math.cos(a),dz=Math.sin(a),q=lower.world(c.x+dx,c.z+dz),direction=new T.Vector3(q.x-p.x,0,q.z-p.z).normalize();ray.set(new T.Vector3(p.x,H.base+2.35,p.z),direction);ray.far=3;const hit=ray.intersectObject(column,false)[0];assert(hit);for(const[off,expected]of [[-.06,true],[.12,false]]){const sample=ray.ray.at(hit.distance+off,new T.Vector3());assert.equal(lower.blocked(sample.x,sample.z,sample.y),expected,JSON.stringify({pierMismatch:i,a,off,distance:hit.distance}));pierSamples++;}}
+}
+// The actual solid slab at local Y=0 formerly crossed a ground-level person's
+// torso. Both it and the 5 m slab are removed; the lobby ceiling is at 14 m.
+let ceilingSamples=0;for(const[x,z]of [[0,4],[4,3],[-7,-3]]){const p=lower.world(x,z),floor=lower.landscape.height(p.x,p.z)??ground(p.x,p.z);ray.set(new T.Vector3(p.x,floor+.2,p.z),new T.Vector3(0,1,0));ray.far=20;const hit=ray.intersectObjects(model.children,false)[0];assert(hit);assert(hit.point.y-floor>10,JSON.stringify({blockedUndercroft:x,z,floor,ceiling:hit.point.y,name:hit.object.name}));ceilingSamples++;}
+// Check the fully assembled, merged landmark, including its actual living
+// wall callback and access structures, at legs, torso and head elevations.
+const assembled=buildHenderson();assembled.position.set(H.x,H.base,H.z);assembled.rotation.y=H.yaw;assembled.updateMatrixWorld(true);let bodyRays=0;
+for(const [from,to] of segments)for(const height of [.5,1,1.65]){const a=lower.world(...from),b=lower.world(...to),direction=new T.Vector3(b.x-a.x,0,b.z-a.z).normalize();ray.set(new T.Vector3(a.x,H.base+height,a.z),direction);ray.far=Math.hypot(b.x-a.x,b.z-a.z);const hit=ray.intersectObjects(assembled.children,false)[0];assert(!hit,JSON.stringify({visibleUndercroftObstruction:from,to,height,name:hit?.object.name,point:hit?.point.toArray()}));bodyRays++;}
+console.log(JSON.stringify({hendersonGroundAccess:'passed',walkSamples,maxRise,spiralSamples,pierSamples,ceilingSamples,bodyRays,columns:columns.length}));

@@ -1,0 +1,13 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,f);
+const T=require('three'),{createCityLife}=require('../app/city-life.ts');
+const life=createCityLife({roads:[],trams:[],tracks:[],walks:[{loop:false,p:[[1000,0,1000],[1300,0,1000]]},...Array.from({length:480},(_,i)=>({loop:false,p:[[4000,0,4000+i*3],[4300,0,4000+i*3]]}))]},[]);
+life.setPedestrianGround((_x,y)=>y);life.setPedestrianClear(()=>true);const view=new T.Vector3(1100,2,1000),player={x:1100,y:0,z:1000,radius:.4};
+life.update(.05,view,player);let stats=life.stats();assert(stats.person>8500);assert(stats.simulationBudget.candidates<100);assert(stats.pedestrianVisual.pedestrianCandidates<30);
+const snapshot=life.debugSnapshot(),remote=snapshot.find(a=>a.position[0]>3000),target=new T.Vector3(...remote.position);
+life.shootPedestrian(remote.id,new T.Vector3(0,0,1));life.shootPedestrian(remote.id,new T.Vector3(0,0,1));
+for(let i=0;i<1250;i++)life.update(.05,view,player);
+assert.equal(life.debugSnapshot()[remote.id].dead,null,'remote lifecycle must continue even outside grid candidates');assert.equal(life.stats().pedestrianRespawns,1);
+life.update(.05,target.clone().add(new T.Vector3(0,2,-3)),{x:target.x,y:target.y,z:target.z-2,radius:.4});const awake=life.debugSnapshot()[remote.id];assert(new T.Vector3(...awake.position).distanceTo(target)<.2,'teleport wakes a cell without replaying elapsed time');
+life.update(.05,view,player);stats=life.stats();assert(stats.simulationBudget.candidates<100);assert(stats.pedestrianVisual.pedestrianCandidates<30);
+console.log(JSON.stringify({status:'passed',population:stats.person,simulationCandidates:stats.simulationBudget.candidates,renderPedestrianCandidates:stats.pedestrianVisual.pedestrianCandidates,scenarios:['bounded local selection','remote death/respawn lifecycle','teleport wake without catchup','previous district sleeps']}));

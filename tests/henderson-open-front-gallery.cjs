@@ -1,0 +1,39 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,f);
+const T=require('three'),{buildHendersonAccess,hendersonAccessLayout,hendersonAccessPoint,hendersonAccessSurface}=require('../app/henderson-access.ts'),{hendersonGalleryDeckLayout}=require('../app/henderson-gallery-deck.ts'),{hendersonOppositeGalleryLayout}=require('../app/henderson-opposite-gallery.ts'),{hendersonOpenFrontGalleryLayout,hendersonFrontGalleryPortal}=require('../app/henderson-open-front-gallery.ts'),{hendersonPlan,HENDERSON:H}=require('../app/henderson-model.ts'),{buildHendersonPodium}=require('../app/henderson-podium.ts');
+const silver=new T.MeshStandardMaterial({side:T.DoubleSide}),stone=silver.clone(),glass=silver.clone(),strips=hendersonAccessLayout(),main=hendersonGalleryDeckLayout(...strips.slice(0,3),hendersonFrontGalleryPortal),opposite=hendersonOppositeGalleryLayout().deck,layout=hendersonOpenFrontGalleryLayout([main,opposite]);
+const scene=buildHendersonAccess({silver,frame:silver,stone,glass,liftGlass:glass,leaves:[silver],soil:stone}),plan=hendersonPlan(),podium=buildHendersonPodium(u=>plan.getPointAt(((u%1)+1)%1)),surface=hendersonAccessSurface(H),c=Math.cos(H.yaw),s=Math.sin(H.yaw);
+const modelWorld=p=>new T.Vector3(H.x+p.x*c+p.z*s,H.base+p.y,H.z-p.x*s+p.z*c),world=p=>modelWorld(hendersonAccessPoint(p));
+for(const group of[scene,podium]){group.position.set(H.x,H.base,H.z);group.rotation.y=H.yaw;group.updateMatrixWorld(true);}
+const decks=[],obstacles=[],columns=[],escalators=[],newMeshes=[];
+scene.traverse(o=>{if(!o.isMesh)return;if(/walkable_deck$/.test(o.name))decks.push(o);else if(!/roof_panel_seam|canopy|mirrored_ceiling|downlight/.test(o.name))obstacles.push(o);if(o.name.startsWith('Henderson_open_front_'))newMeshes.push(o);});
+podium.traverse(o=>{if(!o.isMesh)return;if(o.name==='Henderson_plan_aligned_aluminium_column')columns.push(o);if(o.name.includes('escalator'))escalators.push(o);});
+const ray=new T.Raycaster(),cast=(objects,a,b)=>{ray.set(a,b.clone().sub(a).normalize());ray.far=a.distanceTo(b);return ray.intersectObjects(objects,false)[0];};
+let floorSamples=0,guardSamples=0,bodyRays=0,junctionRays=0,maxError=0;
+const offsets=[-.85,0,.85];
+for(let i=1;i<layout.modelPoints.length-1;i++){
+ const p=layout.modelPoints[i],a=layout.modelPoints[i-1],b=layout.modelPoints[i+1],d=b.clone().sub(a).normalize(),normal=new T.Vector3(d.z,0,-d.x);
+ for(const off of offsets){const q=p.clone().addScaledVector(normal,off),w=modelWorld(q),hit=cast(decks,w.clone().add(new T.Vector3(0,.4,0)),w.clone().add(new T.Vector3(0,-.4,0)));assert(hit,JSON.stringify({floorHole:i,off,q:q.toArray()}));const h=surface.height(w.x,w.z,w.y+.3);assert(h!==undefined);const err=Math.abs(hit.point.y-h-.02);maxError=Math.max(maxError,err);assert(err<.003,JSON.stringify({floorMismatch:i,off,err}));assert(surface.canWalk(w.x,w.z,h+.85),JSON.stringify({blockedWalk:i,off,q:q.toArray()}));floorSamples++;
+  for(const y of [.23,.85,1.65])for(const [dx,dz]of[[.29,0],[-.29,0],[0,.29],[0,-.29]]){const from=modelWorld(q.clone().add(new T.Vector3(0,y,0))),to=modelWorld(q.clone().add(new T.Vector3(dx,y,dz))),h=cast([...columns,...escalators],from,to);assert(!h,JSON.stringify({bodyObstruction:i,off,y,name:h?.object.name,at:h?.point.toArray()}));bodyRays++;}
+ }
+ // A path-following ray checks the existing parapet openings at both ends.
+ if(i<45||i>layout.modelPoints.length-45)for(const off of offsets)for(const y of [.18,.85,1.65]){const from=modelWorld(a.clone().addScaledVector(normal,off).add(new T.Vector3(0,y,0))),to=modelWorld(b.clone().addScaledVector(normal,off).add(new T.Vector3(0,y,0))),h=cast(obstacles,from,to);assert(!h,JSON.stringify({blockedJunction:i,off,y,name:h?.object.name,at:h?.point.toArray()}));junctionRays++;}
+}
+for(const g of layout.guards){const p=new T.Vector3(...g.a).lerp(new T.Vector3(...g.b),.5),w=world(p);assert.equal(surface.canWalk(w.x,w.z,w.y+.85),false);guardSamples++;}
+assert(newMeshes.length>=5);assert(newMeshes.every(o=>!o.name.includes('canopy')&&!o.name.includes('roof')));for(const o of newMeshes){const b=new T.Box3().setFromObject(o);assert(b.max.y<H.base+6.45,'New open gallery must not contain a roof');}
+assert.equal(layout.width,2.6);assert.equal(layout.height,5);assert(!podium.children.some(o=>o.name==='Henderson_podium_floor_5'));assert(layout.modelPoints.filter(p=>Math.abs(p.x)<9).every(p=>Math.abs(p.z-11.3)<1e-9));
+const wrap=newMeshes.find(o=>o.name==='Henderson_open_front_rounded_metal_wrap');assert(wrap,'A continuous rounded metal shell replaces the box section');assert(wrap.geometry.index,'Shared vertices must smooth the rolled surface');assert(!newMeshes.some(o=>/thin_edge|silver_soffit/.test(o.name)),'Do not leave the original slab underneath the new skin');
+for(const name of ['position','normal'])assert([...wrap.geometry.attributes[name].array].every(Number.isFinite));
+let crossSectionSamples=0,undersideSamples=0;
+for(const side of [-1,1]){
+ const radii=[];
+ for(const h of [.45,.3,-.05,-.4,-.6,-.75]){const y=5+h,from=modelWorld(new T.Vector3(0,y,11.3+side*3)),to=modelWorld(new T.Vector3(0,y,11.3)),hit=cast([wrap],from,to);assert(hit,`Missing rounded section at side ${side}, height ${h}`);radii.push(Math.hypot(hit.point.x-to.x,hit.point.z-to.z));const normal=hit.face.normal.clone().transformDirection(wrap.matrixWorld),outward=from.clone().sub(to).normalize();assert(normal.dot(outward)>0,JSON.stringify({side,h,normal:normal.toArray(),outward:outward.toArray(),local:hit.face.normal.toArray()}));crossSectionSamples++;}
+ assert(radii[2]>radii[0]+.05,'Upper silver edge must swell outward into a round roll');assert(radii[2]>1.38,'Rolled skin must reach beyond the old vertical fascia');assert(radii[5]<1,'Underside must return inward, not retain the former rectangular slab');assert(radii[3]>radii[4]&&radii[4]>radii[5],'Lower edge must curve progressively into the underside');
+}
+const wraps=[];scene.traverse(o=>{if(o.isMesh&&/brushed_metal_wrap|rounded_metal_wrap/.test(o.name))wraps.push(o);});
+for(let i=0;i<layout.modelPoints.length;i+=3){const p=layout.modelPoints[i],from=modelWorld(p.clone().setY(4.1)),to=modelWorld(p.clone().setY(4.4));ray.set(from,to.clone().sub(from).normalize());ray.far=from.distanceTo(to);const hits=ray.intersectObjects(wraps,false),flat=hits.filter(h=>Math.abs(h.point.y-(H.base+4.24))<.0001);assert(hits.length,`Missing underside at station ${i}`);assert(new Set(flat.map(h=>h.object.uuid)).size<=1,`Overlapping coplanar gallery undersides at station ${i}`);undersideSamples++;}
+assert(newMeshes.filter(o=>o.name==='Henderson_open_front_metal_panel_seam').length>=10,'Curved underside has transverse panel divisions');
+let roundedJoins=0,maxJoinAngle=0;
+for(const edge of layout.edges)for(const i of[0,edge.length-1]){const p=edge[i],tangent=edge[i===0?1:i-1].clone().sub(p).normalize(),matches=[main,opposite].flatMap(d=>d.guards).flatMap(g=>[[g.a,g.b],[g.b,g.a]]).filter(([a])=>new T.Vector3(...a).distanceTo(p)<1e-5);assert.equal(matches.length,1,'Each rounded guard ends at exactly one retained side-gallery rail');const away=new T.Vector3(...matches[0][1]).sub(p).normalize(),angle=Math.acos(T.MathUtils.clamp(-away.dot(tangent),-1,1))*180/Math.PI;maxJoinAngle=Math.max(maxJoinAngle,angle);assert(angle<5,'Glass and handrails must meet tangentially, without a sharp return');roundedJoins++;}
+assert.equal(roundedJoins,4);
+console.log(JSON.stringify({openFrontGallery:'passed',floorSamples,bodyRays,junctionRays,guardSamples,crossSectionSamples,undersideSamples,roundedJoins,maxJoinAngle,maxError,width:layout.width,floorY:layout.height,frontZ:11.3,newMeshes:newMeshes.length}));
