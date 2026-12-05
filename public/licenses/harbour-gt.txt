@@ -1,0 +1,23 @@
+HARBOUR GT / 维港 GT — model credits
+
+Car Concept © 2024 Darmstadt Graphics Group GmbH.
+Model and textures by Eric Chadwick. Licensed CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Original: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Underlying concept: Unity Fan, FREE Concept Car 004 (CC0), credited by Khronos.
+
+This city's model uses the publicly distributed ShenChengJi / 深城纪 derivative:
+https://github.com/linranff/GTA_SZ/blob/main/public/city/car.glb
+https://github.com/linranff/GTA_SZ/blob/main/public/licenses/carconcept-CC-BY-4.0.md
+Retrieved 2026-09-25. SHA256:
+28ef0e15175620c7a308c0eab11cad10ad44f6efdbeafaaa9d944c68fc0a692e
+Upstream's notice is preserved in carconcept-upstream.txt beside this file.
+
+Changes for Hong Kong Central: converted to Three.js and +Z forward;
+independent rolling/steering wheel pivots; deep teal metallic clearcoat;
+champagne wheel finish and brake calipers; stone-coloured leather;
+reworked smoked glazing and twin blade headlights; custom geometric nose
+badge, splitter, sill inlays and swept rear lip; local city reflections.
+The original body surface normals, silhouette and tyre texture are retained.
+The derivative is distributed under CC BY 4.0 with the notices above.
+No affiliation with or endorsement by the original authors is implied.

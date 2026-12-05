@@ -1,0 +1,12 @@
+Models supplied by the site owner from Tripo, September 2026:
+- red sports car 3d model.glb (McLaren P1 reference)
+- police helicopter 3d model.glb (blue/white/yellow police helicopter)
+
+Browser derivatives preserve the supplied appearance and PBR UV textures.
+Changes: mesh reduction; 2048 px texture maps; metre scale and +Z forward;
+independent wheel, main rotor and tail rotor pivots; separate tinted car glass;
+lightweight cabin inserts and integration with city vehicle controls.
+The original supplied files are unchanged.
+
+Glass uses Fresnel reflection and an approximate refracted ray into cached city
+environment maps. It does not ray-trace or rerender the full city each frame.
