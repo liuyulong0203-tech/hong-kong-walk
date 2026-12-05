@@ -1,0 +1,19 @@
+import * as T from 'three';
+export type Parameters={height:number;width:number;depth:number;rotation:number;floors:number};
+export const defaults:Parameters={height:412,width:57.5,depth:57.5,rotation:58,floors:88};
+export const limits={height:[380,440],width:[45,70],depth:[45,70],rotation:[0,90],floors:[70,100]} as const;
+export function validate(input:unknown):Parameters{if(!input||typeof input!=='object'||Object.keys(input).some(k=>!(k in defaults)))throw Error('参数字段不正确');const p={...defaults,...input};for(const k of Object.keys(defaults) as (keyof Parameters)[]){if(typeof p[k]!=='number'||!Number.isFinite(p[k])||p[k]<limits[k][0]||p[k]>limits[k][1])throw Error(`${k} 超出范围`);}if(!Number.isInteger(p.floors))throw Error('分隔数量必须为整数');return p;}
+const corners=[[-.32,-.5],[.32,-.5],[.5,-.32],[.5,.32],[.32,.5],[-.32,.5],[-.5,.32],[-.5,-.32]].reverse();
+const section=(w:number,d:number)=>corners.map(([x,z])=>new T.Vector2(x*w,z*d));
+export function buildIFC(p:Parameters){const root=new T.Group();root.name='Two_IFC_Parametric_Reconstruction';root.userData={parameters:p,units:'metres',source:'HK Lands Department reference; CTBUH height 412m',uncertainty:'Facade and crown approximations; not measured BIM'};
+const glass=new T.MeshStandardMaterial({name:'Architectural_Glass',color:0x7095a3,metalness:.65,roughness:.24}),metal=new T.MeshStandardMaterial({color:0xc4ced0,metalness:.72,roughness:.32,side:T.DoubleSide});
+glass.userData.architecturalPaneGrid=true;
+const crownGlass=glass.clone();crownGlass.name='Architectural_Glass_IFC_Crown';crownGlass.userData.architecturalPaneGrid=false;
+function bar(a:T.Vector3,b:T.Vector3,r:number,name:string){const mesh=new T.Mesh(new T.CylinderGeometry(r,r,a.distanceTo(b),5),metal);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());mesh.name=name;root.add(mesh);}
+const levels=[[0,1],[.59,1],[.60,.965],[.73,.965],[.74,.925],[.83,.925],[.85,.81],[.93,.81],[.95,.70],[.982,.48]];
+function sizeAt(h:number){for(let i=1;i<levels.length;i++){if(h<=levels[i][0]){const a=levels[i-1],b=levels[i],t=(h-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}}return .48;}
+for(let j=1;j<levels.length;j++){const [a,sa]=levels[j-1],[b,sb]=levels[j],lo=section(p.width*sa,p.depth*sa),hi=section(p.width*sb,p.depth*sb),positions:number[]=[],uv:number[]=[];for(let k=0;k<8;k++){const n=(k+1)%8;for(let col=0;col<9;col++){const l0=lo[k].clone().lerp(lo[n],col/9),l1=lo[k].clone().lerp(lo[n],(col+1)/9),h0=hi[k].clone().lerp(hi[n],col/9),h1=hi[k].clone().lerp(hi[n],(col+1)/9);for(const [v,y,u] of [[l0,a,col],[l1,a,col+1],[h1,b,col+1],[l0,a,col],[h1,b,col+1],[h0,b,col]] as [T.Vector2,number,number][]){positions.push(v.x,y*p.height,v.y);uv.push(k*9+u,y*p.floors/.935);}}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();const mesh=new T.Mesh(g,b>.935?crownGlass:glass);mesh.name=`Tower_envelope_${j}`;root.add(mesh);const cap=new T.Mesh(new T.ShapeGeometry(new T.Shape(hi)),metal);cap.rotation.x=Math.PI/2;cap.position.y=b*p.height;root.add(cap);
+for(let k=0;k<8;k++)for(let n=0;n<9;n++){const t=n/9,x=lo[k].clone().lerp(lo[(k+1)%8],t),y=hi[k].clone().lerp(hi[(k+1)%8],t);bar(new T.Vector3(x.x,a*p.height,x.y),new T.Vector3(y.x,b*p.height,y.y),n===0?.32:.10,'Vertical_mullion');}}
+for(let floor=1;floor<=p.floors;floor++){const h=floor/p.floors*.935,s=sizeAt(h),pts=section(p.width*s,p.depth*s);for(let k=0;k<8;k++){const n=(k+1)%8;bar(new T.Vector3(pts[k].x,h*p.height,pts[k].y),new T.Vector3(pts[n].x,h*p.height,pts[n].y),.12,`Facade_band_${floor}`);}}
+const crown=section(p.width*.53,p.depth*.53);for(const v of crown)bar(new T.Vector3(v.x,.954*p.height,v.y),new T.Vector3(v.x*.92,p.height,v.y*.92),.65,'Crown_fin_approximate');root.rotation.y=-p.rotation*Math.PI/180;return root;}
+
