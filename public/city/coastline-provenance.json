@@ -1,0 +1,459 @@
+{
+  "center": [
+    114.1593,
+    22.2854
+  ],
+  "radiusMetersRequested": 5000,
+  "coverageBbox": [
+    114.10687541451696,
+    22.236891196550484,
+    114.21172458548304,
+    22.333908803449514
+  ],
+  "coverageHalfWidthMeters": 5400,
+  "sourceTileJSON": "https://tiles.openfreemap.org/planet/latest",
+  "tileTemplate": "https://tiles.openfreemap.org/planet/20260830_080001_pt/{z}/{x}/{y}.pbf",
+  "zoom": 14,
+  "tilejsonAttribution": "<a href=\"https://openfreemap.org\" target=\"_blank\">OpenFreeMap</a> <a href=\"https://www.openmaptiles.org/\" target=\"_blank\">&copy; OpenMapTiles</a> Data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">OpenStreetMap</a>",
+  "tiles": [
+    {
+      "tile": [
+        14,
+        13385,
+        7148
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 6,
+        "river": 1
+      },
+      "vertices": 87,
+      "bytes": 123998
+    },
+    {
+      "tile": [
+        14,
+        13385,
+        7149
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "river": 1
+      },
+      "vertices": 78,
+      "bytes": 19763
+    },
+    {
+      "tile": [
+        14,
+        13385,
+        7150
+      ],
+      "waterClasses": {
+        "ocean": 1
+      },
+      "vertices": 5,
+      "bytes": 11592
+    },
+    {
+      "tile": [
+        14,
+        13385,
+        7151
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 4
+      },
+      "vertices": 297,
+      "bytes": 97739
+    },
+    {
+      "tile": [
+        14,
+        13385,
+        7152
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 2
+      },
+      "vertices": 43,
+      "bytes": 29315
+    },
+    {
+      "tile": [
+        14,
+        13385,
+        7153
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 1
+      },
+      "vertices": 421,
+      "bytes": 29588
+    },
+    {
+      "tile": [
+        14,
+        13386,
+        7148
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 3,
+        "swimming_pool": 13,
+        "pond": 1
+      },
+      "vertices": 14,
+      "bytes": 229882
+    },
+    {
+      "tile": [
+        14,
+        13386,
+        7149
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "river": 1,
+        "swimming_pool": 4
+      },
+      "vertices": 186,
+      "bytes": 56701
+    },
+    {
+      "tile": [
+        14,
+        13386,
+        7150
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 1
+      },
+      "vertices": 42,
+      "bytes": 127010
+    },
+    {
+      "tile": [
+        14,
+        13386,
+        7151
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 22,
+        "pond": 4
+      },
+      "vertices": 22,
+      "bytes": 448434
+    },
+    {
+      "tile": [
+        14,
+        13386,
+        7152
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 5,
+        "swimming_pool": 28,
+        "pond": 1
+      },
+      "vertices": 129,
+      "bytes": 187724
+    },
+    {
+      "tile": [
+        14,
+        13386,
+        7153
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 1,
+        "lake": 2
+      },
+      "vertices": 227,
+      "bytes": 56629
+    },
+    {
+      "tile": [
+        14,
+        13387,
+        7148
+      ],
+      "waterClasses": {
+        "lake": 11,
+        "swimming_pool": 22
+      },
+      "vertices": 0,
+      "bytes": 446910
+    },
+    {
+      "tile": [
+        14,
+        13387,
+        7149
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "pond": 1,
+        "swimming_pool": 19,
+        "lake": 5
+      },
+      "vertices": 85,
+      "bytes": 660245
+    },
+    {
+      "tile": [
+        14,
+        13387,
+        7150
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 2,
+        "pond": 8,
+        "swimming_pool": 3
+      },
+      "vertices": 222,
+      "bytes": 448118
+    },
+    {
+      "tile": [
+        14,
+        13387,
+        7151
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 21,
+        "swimming_pool": 82,
+        "pond": 5
+      },
+      "vertices": 73,
+      "bytes": 642773
+    },
+    {
+      "tile": [
+        14,
+        13387,
+        7152
+      ],
+      "waterClasses": {
+        "lake": 2,
+        "river": 1,
+        "swimming_pool": 66,
+        "pond": 1
+      },
+      "vertices": 0,
+      "bytes": 203815
+    },
+    {
+      "tile": [
+        14,
+        13387,
+        7153
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "river": 1,
+        "swimming_pool": 24,
+        "pond": 2,
+        "lake": 3
+      },
+      "vertices": 598,
+      "bytes": 179586
+    },
+    {
+      "tile": [
+        14,
+        13388,
+        7148
+      ],
+      "waterClasses": {
+        "lake": 8,
+        "swimming_pool": 34,
+        "pond": 2,
+        "river": 2
+      },
+      "vertices": 0,
+      "bytes": 472357
+    },
+    {
+      "tile": [
+        14,
+        13388,
+        7149
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 38,
+        "pond": 1
+      },
+      "vertices": 22,
+      "bytes": 809791
+    },
+    {
+      "tile": [
+        14,
+        13388,
+        7150
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 16,
+        "swimming_pool": 30,
+        "pond": 12
+      },
+      "vertices": 78,
+      "bytes": 622175
+    },
+    {
+      "tile": [
+        14,
+        13388,
+        7151
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "pond": 2,
+        "swimming_pool": 23,
+        "lake": 5
+      },
+      "vertices": 219,
+      "bytes": 657834
+    },
+    {
+      "tile": [
+        14,
+        13388,
+        7152
+      ],
+      "waterClasses": {
+        "lake": 1,
+        "swimming_pool": 47,
+        "river": 1
+      },
+      "vertices": 0,
+      "bytes": 206738
+    },
+    {
+      "tile": [
+        14,
+        13388,
+        7153
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 6,
+        "pond": 2,
+        "swimming_pool": 43,
+        "river": 1
+      },
+      "vertices": 595,
+      "bytes": 92459
+    },
+    {
+      "tile": [
+        14,
+        13389,
+        7148
+      ],
+      "waterClasses": {
+        "lake": 18,
+        "swimming_pool": 12,
+        "pond": 4,
+        "river": 7
+      },
+      "vertices": 0,
+      "bytes": 498632
+    },
+    {
+      "tile": [
+        14,
+        13389,
+        7149
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 25,
+        "river": 3,
+        "pond": 7,
+        "swimming_pool": 28
+      },
+      "vertices": 198,
+      "bytes": 431188
+    },
+    {
+      "tile": [
+        14,
+        13389,
+        7150
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "swimming_pool": 17,
+        "lake": 5,
+        "pond": 3
+      },
+      "vertices": 107,
+      "bytes": 309079
+    },
+    {
+      "tile": [
+        14,
+        13389,
+        7151
+      ],
+      "waterClasses": {
+        "swimming_pool": 19,
+        "pond": 1,
+        "lake": 3
+      },
+      "vertices": 0,
+      "bytes": 366106
+    },
+    {
+      "tile": [
+        14,
+        13389,
+        7152
+      ],
+      "waterClasses": {
+        "lake": 6,
+        "swimming_pool": 11
+      },
+      "vertices": 0,
+      "bytes": 103642
+    },
+    {
+      "tile": [
+        14,
+        13389,
+        7153
+      ],
+      "waterClasses": {
+        "ocean": 1,
+        "lake": 3,
+        "swimming_pool": 22
+      },
+      "vertices": 112,
+      "bytes": 69903
+    }
+  ],
+  "waterAreaDegree2": 0.004055623473859513,
+  "landAreaDegree2": 0.006116592178616477,
+  "waterValid": true,
+  "landValid": true,
+  "notes": [
+    "WGS84 longitude/latitude GeoJSON; water = union of water-layer polygon features clipped to tile bounds then coverage bbox; land = bbox minus water.",
+    "Retains full zoom-14 geometry with no added simplification; source vector grid nominally ~0.55 m here, but OSM mapping accuracy is not guaranteed survey accuracy.",
+    "Some OSM piers are mapped as separate line or polygon features above water and may not be represented by the water polygon shoreline; they require independent pier/structure geometry.",
+    "The source tiles may themselves use OpenMapTiles simplification; coastline reflects the published 2026-08-30 tiles, not a certified survey date."
+  ],
+  "filter": "Only water-layer polygons with class=ocean; inland water and swimming pools retained as land to avoid rooftop pools punching terrain holes."
+}

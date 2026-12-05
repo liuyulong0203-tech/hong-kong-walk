@@ -1,0 +1,101 @@
+{
+  "inputs": {
+    "roads": "CSDI RoadCentreLine, existing city/environment.json",
+    "buildings": "CSDI Building, existing city manifest and chunks",
+    "tram": "OpenFreeMap / OpenMapTiles / OpenStreetMap, snapshot 20260830_080001_pt"
+  },
+  "roadSource": "Existing Hong Kong official road reference geometry in city/environment.json; widths are scene display widths, not surveyed lane widths.",
+  "tramSource": "OpenFreeMap / OpenMapTiles / OpenStreetMap transportation.class=transit, subclass=tram; snapshot 20260830_080001_pt.",
+  "methods": [
+    "Road endpoint graph snaps within 2 m; deterministic random walks form simple closed loops; immediate backtracking and turns sharper than 141 degrees rejected.",
+    "Both travel directions receive left-side offset (dz,-dx) times min(minimum path road width / 4, 2.5 m); full offset loops sampled approximately every 3 m.",
+    "Vehicle and sidewalk lines checked against complete nearby ground-building footprints buffered 0.6 m. Elevated footprints with base over local terrain +7 m excluded consistently with current road-surface generation.",
+    "Sidewalk lines at road width / 2 +0.7 m; intersecting carriageway buffers and ground buildings subtracted before keeping 30–500 m pieces.",
+    "Tram source centerlines clipped to 5 km circle in the scene projection, unioned to remove duplicates, then line-merged; both physical tracks retained.",
+    "All output Y values use the exact city-model.ts terrainHeight triangle interpolation, 50 m cells, minimum 2 m; road +0.17, pedestrian +0.15, tram +0.23 m."
+  ],
+  "limitations": [
+    "Reference animation routes only. Road one-way rules, legal turns, lane markings, signals, schedules and live traffic are not fully verified.",
+    "Road graph is endpoint-only; missing or un-noded interior junctions are not inferred. Bridges or level-separated crossings sharing source endpoints may lack complete level metadata.",
+    "Sidewalk lines are derived offsets, not official surveyed pedestrian routing. Crossings are removed rather than connected.",
+    "Tram lines are source physical tracks, not verified service patterns; open paths may be used for demonstration-only reversible movement.",
+    "Vehicle body checks sample 2D oriented rectangles at intervals no greater than 6 m. They do not prove continuous swept-volume clearance between samples, dynamic vehicle-to-vehicle separation, vertical clearances, or exact physical fit of custom landmark models."
+  ],
+  "stats": {
+    "inputRoadSegments": 7278,
+    "radiusMeters": 5000,
+    "randomSeed": 570922,
+    "groundBuildingsChecked": 24602,
+    "elevatedBuildingFootprintsExcluded": 6074,
+    "buildingBufferMeters": 0.6,
+    "snappedGraphNodes": 5290,
+    "snappedGraphEdges": 6972,
+    "candidateStreetLoops": 1730,
+    "validStreetLoopPairs": 450,
+    "roads": 140,
+    "roadRejected": {
+      "laneBuilding": 91,
+      "laneClearanceOrOffset": 99,
+      "selfIntersection": 18,
+      "laneNotSimpleOrLength": 8
+    },
+    "roadSectorCount": 31,
+    "validSidewalkCandidates": 4501,
+    "walks": 520,
+    "walkSectorCount": 51,
+    "trams": 11,
+    "tracks": 19,
+    "tramTrackLengthMeters": 22820.39,
+    "elapsedSeconds": 26.61,
+    "terrainStepMeters": 50,
+    "terrainMinimumMeters": 2,
+    "roadHeightOffset": 0.17,
+    "walkHeightOffset": 0.15,
+    "tramHeightOffset": 0.23,
+    "bodyClearCandidateLanes": 525,
+    "vehicleBodyRejected": {
+      "turnOver70Degrees": 339,
+      "carBodyBuildingCollision": 36
+    },
+    "busSafeRoads": 118,
+    "roadsWithin1250mOfIFC": 21,
+    "vehicleBodyCheckSpacingMeters": 6,
+    "vehicleHeadingProbeMeters": 2.3,
+    "carBodyDimensionsMeters": [
+      4.8,
+      2
+    ],
+    "busBodyDimensionsMeters": [
+      11.5,
+      2.5
+    ],
+    "maximumCarTurnDegrees": 69.91
+  },
+  "vehicleBodyValidation": {
+    "carDimensionsMeters": [
+      4.8,
+      2
+    ],
+    "busDimensionsMeters": [
+      11.5,
+      2.5
+    ],
+    "samplingSpacingMaximumMeters": 6,
+    "headingMeasuredBetweenOffsetsMeters": [
+      -2.3,
+      2.3
+    ],
+    "buildingClearanceBufferMeters": 0.6,
+    "maximumAllowedThreeMeterPathTurnDegrees": 70,
+    "carBodies": "Every retained road passes sampled 4.8 m by 2 m rectangle checks against buffered ground-building footprints.",
+    "busBodies": "The busSafe field marks routes passing the same check for 11.5 m by 2.5 m rectangles. Only busSafe=true routes are suitable for bus animation under this check.",
+    "selection": "Reused 450 existing valid street loop pairs; preserves priority routes near IFC/Central, then distributes routes geographically."
+  },
+  "officialRouteReferences": [
+    "https://www.hktramways.com/en/plan-your-ride",
+    "https://www.hktramways.com/images/googleMap/HK-tram-route-map-WB.pdf",
+    "https://www.starferry.com.hk/en/service",
+    "https://www.starferry.com.hk/en/pier"
+  ],
+  "boats": "Virtual water-safe demonstration trajectories, not live AIS or verified operational sailing tracks. Central–Tsim Sha Tsui and Wan Chai–Tsim Sha Tsui connections reference the operator; water approach positions are estimated and snapped into navigable scene water."
+}

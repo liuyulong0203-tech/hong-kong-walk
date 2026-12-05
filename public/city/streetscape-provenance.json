@@ -1,0 +1,69 @@
+{
+  "center": [
+    114.1593,
+    22.2854
+  ],
+  "radiusMeters": 5000,
+  "projection": "Scene local x=(longitude-114.1593)*111319.49*cos(22.2854deg), z=(22.2854-latitude)*110760; clipped to 5km circle, converted back to WGS84.",
+  "sourceVersion": "20260830_080001_pt",
+  "sourceTileTemplate": "https://tiles.openfreemap.org/planet/20260830_080001_pt/{z}/{x}/{y}.pbf",
+  "tileAttribution": "<a href=\"https://openfreemap.org\" target=\"_blank\">OpenFreeMap</a> <a href=\"https://www.openmaptiles.org/\" target=\"_blank\">&copy; OpenMapTiles</a> Data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">OpenStreetMap</a>",
+  "cacheTiles": 30,
+  "downloads": 0,
+  "greenRawTilePieces": 1986,
+  "greenPolygons": 1715,
+  "greenCounts": {
+    "landcover:wood:wood": 583,
+    "landcover:grass:garden": 281,
+    "landcover:grass:park": 269,
+    "landcover:grass:recreation_ground": 80,
+    "landcover:wood:forest": 22,
+    "landuse:cemetery:": 9,
+    "landcover:grass:grassland": 156,
+    "landcover:grass:grass": 143,
+    "landcover:grass:heath": 23,
+    "landcover:grass:allotments": 2,
+    "landcover:grass:scrub": 80,
+    "landcover:grass:flowerbed": 46,
+    "park:national_park:": 8,
+    "landcover:grass:meadow": 1,
+    "landcover:farmland:plant_nursery": 2,
+    "landcover:grass:shrubbery": 6,
+    "landcover:farmland:farmland": 1,
+    "landcover:grass:golf_course": 1,
+    "park:nature_reserve:": 2
+  },
+  "osmBusStops": 2720,
+  "osmCrossings": 0,
+  "methods": [
+    "Used only existing zoom14 vector tiles. Polygon tile buffers clipped to exact tile boundaries before merging same source layer/class/subclass/name groups.",
+    "Green polygons include park layer, vegetation landcover classes wood/grass/wetland/farmland, and selected vegetated landuse categories. Types and names are retained.",
+    "Point features searched across poi and transportation-related layers by bus_stop/bus_station/crossing/traffic_signal classifications; tile duplicates removed.",
+    "All green-area polygons intersected with cached land-coastal.geojson. Park features with less than 50 percent land overlap are retained only in park-boundaries.geojson, preventing marine conservation boundaries such as Victoria Harbour from becoming planting masks."
+  ],
+  "limitations": [
+    "Park boundaries can include paths, buildings, paved squares, sports facilities and water; they must not all be treated as continuous vegetation.",
+    "Wood/grass and other landcover polygons are generalized OSM map data, not surveyed individual tree locations.",
+    "Cached vector tile schema can omit bus stops and pedestrian crossings at zoom14; a zero result does not imply none exist.",
+    "Vector-grid resolution is approximately 0.55m here, but source accuracy is not guaranteed to that precision.",
+    "Different green categories/layers may spatially overlap; merge or classify planting masks before distributing vegetation. Bus POIs may represent distinct platforms or closely spaced route-specific poles; exact-coordinate duplicates removed, nearby poles retained."
+  ],
+  "rawParkBoundaryCount": 11,
+  "marineParkAreasExcludedFromGreens": [
+    {
+      "name": "Victoria Harbour",
+      "class": "conservation",
+      "landFraction": 0.00099
+    }
+  ],
+  "validation": {
+    "greenFeatures": 1715,
+    "greenValid": true,
+    "greenSumAreaKm2": 31.691,
+    "greenUnionAreaKm2": 22.954,
+    "busPoints": 2720,
+    "busPointsValid": true,
+    "busMaxRadiusMeters": 4998.224,
+    "allGreenWithinCircleTolerance": true
+  }
+}

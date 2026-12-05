@@ -1,0 +1,153 @@
+{
+  "description": "Reference-guided city building models from user street photographs. Geometry details are estimates; no measured/as-built accuracy is implied.",
+  "landmarks": [
+    {
+      "kind": "fareast",
+      "recordId": 170200,
+      "podiumRecordId": 184651,
+      "basis": "Existing CSDI footprint. Published architectural height 176.1 m; gold curtain wall, mechanical belts, window modules and shopfronts follow the supplied photograph. Continuous projecting bronze crown and vertical rooftop fins revised from the second street photograph.",
+      "sources": [
+        "https://www.wongouyang.com/projects/far-east-finance-centre/",
+        "https://www.skyscrapercenter.com/building/far-east-finance-centre/2477"
+      ]
+    },
+    {
+      "kind": "bankamerica",
+      "recordId": 169951,
+      "podiumRecordId": 123033,
+      "basis": "Existing CSDI footprint. Published height 146 m; white precast facade, punched windows, red accent rows, taupe podium and rooftop sign follow the user photograph.",
+      "sources": [
+        "https://www.skyscrapercenter.com/building/bank-of-america-tower/10058"
+      ]
+    },
+    {
+      "kind": "hutchison",
+      "recordId": 317142,
+      "podiumRecordId": 324055,
+      "basis": "Current Cheung Kong Center II replaces the historical Hutchison placeholder on the same surveyed site. Official approximately 198 m height, 13 m crystal cube entrance and 2.7 m glass modules. Fine stainless-steel fins, translucent entrance, canopy light strips, columns and escalators follow the supplied photograph; hidden details are estimates.",
+      "sources": [
+        "https://www.ckc2.com/en/feature-highlights.html",
+        "https://www.ckc2.com/exquisite-architecture.html",
+        "https://www.ckc2.com/en/"
+      ]
+    },
+    {
+      "kind": "hongkongclub",
+      "recordId": 248430,
+      "basis": "Existing CSDI footprint/base/87.9 m height retained. Four-storey granite podium, 34 m facade span and 17 m internal span follow the architect reference. Seventeen curved office bands and end cores follow the supplied photo; radii, modules and garden details are estimates.",
+      "sources": [
+        "https://www.seidler.com.au/?id=24",
+        "https://hkapi.lib.cuhk.edu.hk/items/138e61fa-326f-477d-acc0-0d89aa894f0b",
+        "https://www.mplus.org.hk/en/collection/objects/rendering-exterior-view-the-hong-kong-club-building-19801984-central-hong-kong-ca69-1/"
+      ]
+    },
+    {
+      "kind": "cenotaph",
+      "recordId": 123731,
+      "basis": "CSDI-derived placement and footprint; 1923 contemporary report records 33 ft height; nine granite steps, ashlar shaft, sarcophagus, three stone laurel reliefs and six fixed bronze flagstaffs from AMO/HAD and supplied photo. Exact current sections and landscape extent estimated.",
+      "sources": [
+        "https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_102/index.html",
+        "https://www.amo.gov.hk/filemanager/amo/common/form/dminfo/DM102_Related_Information_En.pdf",
+        "https://www.had.gov.hk/file_manager/tc/documents/18_districts/CWDO-heritage-trail.pdf",
+        "https://gwulo.com/media/19425"
+      ]
+    },
+    {
+      "kind": "court",
+      "recordId": 184076,
+      "basis": "CSDI position, base 4.4 m, and 70.25 by 38.34 m rectangular footprint retained. Exterior identity follows user photograph and AMO conservation descriptions: granite arcades, Ionic columns, balustrades, tiled hipped roofs, granolithic dome, colonnaded drum, lantern, Tudor crown and simplified Themis. 40 m overall height, per-storey levels and ornaments are visual estimates, not an as-built survey.",
+      "sources": [
+        "https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_26/index.html",
+        "https://www.amo.gov.hk/filemanager/amo/common/form/HIA_report_Former_LegCo_Bldg.pdf",
+        "https://www.hkcfa.hk/en/visiting/cfa_building/CFAB/index.html",
+        "https://www.archsd.gov.hk/sc/exhibition/renovation-for-the-court-of-final-appeal-building.html"
+      ]
+    },
+    {
+      "kind": "lippo-high",
+      "recordId": 170207,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": [
+        "https://www.lippocentre.com.hk/html/home.php"
+      ]
+    },
+    {
+      "kind": "lippo-low",
+      "recordId": 170204,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": [
+        "https://www.lippocentre.com.hk/html/home.php"
+      ]
+    },
+    {
+      "kind": "lippo-base",
+      "recordId": 234787,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": [
+        "https://www.lippocentre.com.hk/html/home.php"
+      ]
+    },
+    {
+      "kind": "admiralty-one",
+      "recordId": 170203,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": []
+    },
+    {
+      "kind": "admiralty-two",
+      "recordId": 170210,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": []
+    },
+    {
+      "kind": "united",
+      "recordId": 263642,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": []
+    },
+    {
+      "kind": "pacific-one",
+      "recordId": 263454,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": [
+        "https://www.wongouyang.com/projects/pacific-place/"
+      ]
+    },
+    {
+      "kind": "conrad",
+      "recordId": 255042,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": [
+        "https://www.wongouyang.com/projects/pacific-place/"
+      ]
+    },
+    {
+      "kind": "admiralty-base",
+      "recordId": 232042,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": []
+    },
+    {
+      "kind": "united-base",
+      "recordId": 297748,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": []
+    },
+    {
+      "kind": "pacific-base",
+      "recordId": 235797,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": [
+        "https://www.wongouyang.com/projects/pacific-place/"
+      ]
+    },
+    {
+      "kind": "conrad-base",
+      "recordId": 236024,
+      "basis": "Existing CSDI footprint, base height and tower height retained. Facade colour, floor bands, recessed bays, columns and rooftop cladding follow the user-supplied Admiralty street photographs. Architectural detail dimensions are estimates, not measured survey data.",
+      "sources": [
+        "https://www.wongouyang.com/projects/pacific-place/"
+      ]
+    }
+  ]
+}

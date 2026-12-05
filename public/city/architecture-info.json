@@ -1,0 +1,716 @@
+[
+  {
+    "kind": "boc",
+    "nameZh": "中银大厦",
+    "nameEn": "Bank of China Tower",
+    "architect": "贝聿铭 I. M. Pei／Pei & Partners；香港合作建筑师：Kung & Lee",
+    "designDate": null,
+    "completionDate": "1989年落成；1990年5月正式开幕",
+    "height": "367.4米（含双桅杆）；塔楼主体315米",
+    "floorArea": "约130,000平方米（建筑师公布总建筑面积）",
+    "floors": "地面层以上70层，另设4层地下停车场（中银香港口径）",
+    "style": "现代主义摩天楼；以几何切分和结构表达形成轮廓",
+    "concept": "四组三角棱柱逐级收分，形成向上生长的竹节意象。反射玻璃、斜向结构线条与退台共同塑造天际线；地面水庭缓冲繁忙街道。",
+    "stories": [
+      {
+        "title": "竹子与抗风结构",
+        "text": "中银香港将大厦解释为竹子节节生长的象征。建筑师则强调造型与钢、混凝土组合结构的统一，以应对香港台风，而不只是给方盒子加上外观。",
+        "category": "documented"
+      },
+      {
+        "title": "中环的“刀炮之战”传说",
+        "text": "民间把大厦的锐角说成“刀锋”，把汇丰楼顶的维修吊机比作“炮台”，衍生出两楼风水对阵的故事。这是城市文化传说，不是已证实的设计动机或工程事实，更不能据此解释银行业绩与历史事件。",
+        "category": "folklore"
+      }
+    ],
+    "sources": [
+      {
+        "title": "中银香港：About BOC Tower（高度、层数、开幕、竹节意象）",
+        "url": "https://www.bochk.com/en/aboutus/corpprofile/boctower.html"
+      },
+      {
+        "title": "Pei Cobb Freed & Partners：Bank of China Tower（面积、结构、合作建筑师）",
+        "url": "https://www.pcf-p.com/projects/bank-of-china-tower/"
+      },
+      {
+        "title": "香港旅游发展局：Bank of China Tower（1989年落成）",
+        "url": "https://www.discoverhongkong.com/eng/place-to-go/travel.guide-bank-of-china-tower.html"
+      },
+      {
+        "title": "Atlas Obscura：HSBC Building Feng Shui Cannons（仅作为民间传说记录）",
+        "url": "https://www.atlasobscura.com/places/hsbc-building-feng-shui-cannons"
+      }
+    ]
+  },
+  {
+    "kind": "hsbc",
+    "nameZh": "汇丰总行大厦",
+    "nameEn": "HSBC Main Building",
+    "architect": "诺曼·福斯特 Norman Foster／Foster Associates（今 Foster + Partners）",
+    "designDate": "1979年国际设计竞赛及方案设计",
+    "completionDate": "1985年主体工程完成；1986年4月7日正式开幕",
+    "height": "178.8米（CTBUH建筑高度）",
+    "floorArea": null,
+    "floors": "地上43层、地下4层（CTBUH统计口径；与楼层编号不同）",
+    "style": "高技派建筑（High-tech）",
+    "concept": "将服务设施移到外围，用外露钢桅杆与悬挂结构释放可灵活调整的办公空间。多层中庭、架空广场和扶梯，让总部大厦与街道发生直接联系。",
+    "stories": [
+      {
+        "title": "为未知的未来留空间",
+        "text": "设计把办公楼分为多个双层共享节点，形成“垂直村落”；开放楼面能随银行业务与技术变化重新配置。汇丰档案将灵活性列为项目最重要的出发点。",
+        "category": "documented"
+      },
+      {
+        "title": "两只铜狮比大厦更年长",
+        "text": "门前的 Stephen 与 Stitt 为1935年第三代总行而铸。它们曾在二战期间被运往日本，战后寻回；现大厦施工时暂驻皇后像广场，1985年回到德辅道入口。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "汇丰历史档案：1 Queen’s Road — A Unique Proposition（设计、结构及开幕）",
+        "url": "https://history.hsbc.com/exhibitions/queens-road-a-unique-proposition"
+      },
+      {
+        "title": "CTBUH：Hong Kong and Shanghai Banking Corporation Headquarters（高度与层数）",
+        "url": "https://www.skyscrapercenter.com/building/hong-kong-and-shanghai-banking-corporation-headquarters/2408"
+      },
+      {
+        "title": "汇丰历史档案：Roaring to Life（铜狮历史）",
+        "url": "https://history.hsbc.com/exhibitions/roaring-to-life"
+      }
+    ]
+  },
+  {
+    "kind": "henderson",
+    "nameZh": "The Henderson 恒基中心",
+    "nameEn": "The Henderson",
+    "architect": "Zaha Hadid Architects（设计建筑师）；吕元祥建筑师事务所 RLP Asia（主导建筑师）",
+    "designDate": "2017年（RLP项目设计年份）",
+    "completionDate": "2024年；同年6月首批租户进驻",
+    "height": "190米",
+    "floorArea": "43,200平方米（总建筑面积）",
+    "floors": "36层（建筑师口径）",
+    "style": "当代有机曲面建筑；以数字化设计实现双曲玻璃外壳",
+    "concept": "以含苞待放的洋紫荆为灵感，曲面玻璃层叠上升。基座抬高，为庭院与步行空间遮蔽风雨，并接入中环的高架行人网络。",
+    "stories": [
+      {
+        "title": "停车场变成城市花蕾",
+        "text": "大厦取代美利道多层停车场。设计将附近花园的植物与公共空间延伸至建筑底部，让高层办公楼同时成为步行网络中的公共节点。",
+        "category": "documented"
+      },
+      {
+        "title": "在运行中的铁路旁建深基坑",
+        "text": "RLP记录，地下室与六条运营中的铁路隧道最接近处仅约3.3米。团队采用逆作法，令地下室与地上结构同步推进；约4,000块曲面玻璃则经数字模型与三维扫描核对后安装。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "RLP Asia：The Henderson（角色、设计及竣工年份、面积、施工与幕墙）",
+        "url": "https://rlp.asia/en/project/the-henderson/"
+      },
+      {
+        "title": "ZHA：The Henderson（花蕾意象、抬高基座与行人网络）",
+        "url": "https://www.zha.com/projects/architecture/the-henderson"
+      },
+      {
+        "title": "恒基地产：欢迎The Henderson首批租客进驻，2024-06-14",
+        "url": "https://www.thehenderson.com.hk/sc/press-release/henderson-land-welcomes-the-first-batch-of-tenants-into-the-henderson/"
+      },
+      {
+        "title": "Dassault Systèmes：The Henderson设计工程案例（190米）",
+        "url": "https://3dswym.3dexperience.3ds.com/post/catia-buildings-infrastructure/video-the-henderson-in-hong-kong-designed-by-zaha-hadid-architects-with-catia_tcZd4FTMQ62kyTiC3Nyotw"
+      }
+    ]
+  },
+  {
+    "kind": "ifc",
+    "nameZh": "国际金融中心二期",
+    "nameEn": "Two International Finance Centre",
+    "architect": "西萨·佩里 César Pelli／Cesar Pelli & Associates；执行建筑师：严迅奇／Rocco Design Architects",
+    "designDate": null,
+    "completionDate": "2003年（二期塔楼；建筑师整体项目页面另列2004年）",
+    "height": "412米（CTBUH建筑高度；建筑师与旅游事务署页面另列420米）",
+    "floorArea": "185,805平方米（二期塔楼总建筑面积，不含相连裙楼及其他塔楼）",
+    "floors": "地上88层、地下6层（CTBUH口径）",
+    "style": "现代摩天楼；逐级收分的方尖碑式构图",
+    "concept": "塔楼向上渐次收分，以雕塑般的冠部标记维港入口；浅反射玻璃与珍珠色竖框柔化巨大体量，使其成为城市与海港之间的视觉标志。",
+    "stories": [
+      {
+        "title": "一座“海港灯标”",
+        "text": "佩里的项目说明把IFC二期视为迎接海港来客的灯标。冠部夜间照明强化这一角色；它也是香港站综合发展的一部分，与商业、交通和滨水空间共同构成一片城市。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Pelli Clarke & Partners：International Finance Center, Hong Kong（设计理念与团队）",
+        "url": "https://pcparch.com/work/ifc-hong-kong"
+      },
+      {
+        "title": "CTBUH：Two International Finance Centre（塔楼高度、面积、层数及2003年竣工）",
+        "url": "https://www.skyscrapercenter.com/building/wd/205"
+      },
+      {
+        "title": "香港旅游事务署：Two International Finance Centre（2003年落成与420米口径）",
+        "url": "https://www.tourism.gov.hk/symphony/english/participating/participating_hk_23.html"
+      },
+      {
+        "title": "IFC官方：About us（综合发展背景）",
+        "url": "https://ifc.com.hk/en/about-us/"
+      }
+    ]
+  },
+  {
+    "kind": "ckc",
+    "nameZh": "长江集团中心",
+    "nameEn": "Cheung Kong Center",
+    "architect": "西萨·佩里 César Pelli 与 LEO A DALY",
+    "designDate": null,
+    "completionDate": "1999年",
+    "height": "282.8米（建筑高度）",
+    "floorArea": "约1,260,000平方英尺（约117,058平方米，业主公布总面积）",
+    "floors": "62层（业主口径）；CTBUH统计地上63层、地下5层",
+    "style": "简洁的现代主义玻璃办公塔楼",
+    "concept": "以规整塔身、统一玻璃幕墙和大跨度无柱办公空间建立清晰秩序；在汇丰与中银的强烈结构造型之间，形成较克制的天际线轮廓。后一句为外观解读。",
+    "stories": [
+      {
+        "title": "地上与地下同时推进",
+        "text": "承建商保华建业记录，大厦地面以上62层、地下5层，以逆作法完成地下施工；项目施工期为24个月。无柱楼面也为金融机构布置大面积办公室提供了弹性。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "长江实业：长江集团中心租赁项目（年份、62层与总面积）",
+        "url": "https://www.ckah.com/zh-hant/hong-kong-properties/leasing/153"
+      },
+      {
+        "title": "香港旅游发展局：Cheung Kong Center（两家建筑师及简洁外观）",
+        "url": "https://www.discoverhongkong.com/eng/place-to-go/travel.guide-cheung-kong-center.html"
+      },
+      {
+        "title": "保华建业：Cheung Kong Center（施工与无柱楼面）",
+        "url": "https://www.pyengineering.com/en/project-detail.php?project_id=1"
+      },
+      {
+        "title": "CTBUH：Cheung Kong Centre（282.8米及63层统计）",
+        "url": "https://www.skyscrapercenter.com/building/cheung-kong-centre/618"
+      }
+    ]
+  },
+  {
+    "kind": "bankamerica",
+    "nameZh": "美国银行中心",
+    "nameEn": "Bank of America Tower",
+    "architect": null,
+    "designDate": null,
+    "completionDate": "1975年",
+    "height": "146米（CTBUH）",
+    "floorArea": null,
+    "floors": "地上38层（CTBUH口径）",
+    "style": "1970年代现代商业楼；白色矩形立面配红色金属构件",
+    "concept": "规整体量和重复矩形窗形成鲜明秩序，若干楼层的红色金属框成为识别点。此处概括可见建筑特征；尚未找到原设计师的一手概念说明。",
+    "stories": [
+      {
+        "title": "金门大厦与地下金库",
+        "text": "香港旅游事务署记录，它原名Gammon House（金门大厦），并曾因汇丰设置在地下的黄金库而知名。今天白色外墙与红框仍是金钟、中环交界处的醒目标记。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "香港旅游事务署：Bank of America Tower and LED screen（旧名、地下金库与立面特征）",
+        "url": "https://www.tourism.gov.hk/symphony/english/participating/participating_hk_13.html"
+      },
+      {
+        "title": "CTBUH：Bank of America Tower（1975年、146米与38层）",
+        "url": "https://www.skyscrapercenter.com/building/bank-of-america-tower/10058"
+      }
+    ]
+  },
+  {
+    "kind": "hutchison",
+    "nameZh": "长江集团中心二期",
+    "nameEn": "Cheung Kong Center II",
+    "architect": "未在所引官网页面中列明",
+    "designDate": "2019年开始原址重建",
+    "completionDate": "官网记载2024年预期落成",
+    "height": "约198米（项目官网）",
+    "floorArea": "未在所引页面中核实",
+    "floors": "32层办公室（项目官网）",
+    "style": "玻璃幕墙与不锈钢框架的现代办公建筑",
+    "concept": "原和记大厦地块重建，以约13米高水晶玻璃入口及约2.7米宽低辐射玻璃幕墙单元，连接城市街道与通透办公空间。",
+    "stories": [
+      {
+        "title": "同址更新",
+        "text": "项目官网记载大厦建于旧和记大厦地块，重建工程于2019年开始。模型保留原地块位置，按用户提供的新楼照片更新形体。",
+        "category": "documented"
+      },
+      {
+        "title": "通透的水晶入口",
+        "text": "约13米高的水晶玻璃入口与纤细金属幕墙构件构成主要建筑特征。模型入口可步行进入，室内柱、扶梯及天花灯带据照片估建。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "项目官网：建筑特色、约198米高度与幕墙单元",
+        "url": "https://www.ckc2.com/en/feature-highlights.html"
+      },
+      {
+        "title": "项目官网：约13米高水晶入口",
+        "url": "https://www.ckc2.com/exquisite-architecture.html"
+      },
+      {
+        "title": "项目官网：重建概况",
+        "url": "https://www.ckc2.com/en/"
+      }
+    ]
+  },
+  {
+    "kind": "court",
+    "nameZh": "终审法院大楼",
+    "nameEn": "Court of Final Appeal Building",
+    "architect": "Aston Webb、E. Ingress Bell；2015年修缮：香港建筑署",
+    "designDate": "1898年（初步设计图）",
+    "completionDate": "1912年；1912年1月15日正式启用",
+    "height": null,
+    "floorArea": "8,080平方米（2015年修缮项目建筑面积）",
+    "floors": "3层",
+    "style": "新古典主义；花岗岩立面与爱奥尼柱廊",
+    "concept": "中央山墙、穹顶和对称柱廊构成庄重的法院形象。2015年的修缮以最少干预保留文物构件，同时恢复现代法庭功能。",
+    "stories": [
+      {
+        "title": "木桩上的法院",
+        "text": "大楼建在填海土地上，基础由数百根中国杉木桩支撑。厚重石墙之下，藏着应对海滨软土的建造方法。",
+        "category": "documented"
+      },
+      {
+        "title": "一座大楼，三种公共角色",
+        "text": "这里先是最高法院，1985至2011年成为立法会大楼，2015年再作为终审法院启用。修缮时，旧囚室被改为图书馆。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "香港终审法院：大楼历史年表",
+        "url": "https://www.hkcfa.hk/en/visiting/cfa_building/CFAB/index.html"
+      },
+      {
+        "title": "古物古迹办事处：旧最高法院外部",
+        "url": "https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_26/index.html"
+      },
+      {
+        "title": "建筑署：翻新旧最高法院大楼",
+        "url": "https://www.archsd.gov.hk/sc/exhibition/renovation-for-the-court-of-final-appeal-building.html"
+      }
+    ]
+  },
+  {
+    "kind": "cenotaph",
+    "nameZh": "和平纪念碑",
+    "nameEn": "The Cenotaph",
+    "architect": "参照 Edwin Lutyens 设计的伦敦白厅和平纪念碑；香港复制工程设计者未确认",
+    "designDate": null,
+    "completionDate": "1923年",
+    "height": null,
+    "floorArea": null,
+    "floors": null,
+    "style": "古典复兴风格；对称石砌纪念碑",
+    "concept": "逐级收窄的石碑立于矩形花岗岩台阶上，以克制的线脚、石花环和旗杆营造庄严的纪念空间。",
+    "stories": [
+      {
+        "title": "看似笔直，其实有弧度",
+        "text": "古迹评估记录指出，碑身侧面略微收拢，水平面也有极轻微曲率。这种古典视觉校正手法，让石碑看起来更挺拔、端正。",
+        "category": "documented"
+      },
+      {
+        "title": "逐渐增添的纪念铭文",
+        "text": "纪念碑最初追悼第一次世界大战死者，后来增刻第二次世界大战年份。1980年代再刻上“英魂不朽 浩气长存”，纪念所有战争死者，特别是保卫香港的牺牲者。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "古物古迹办事处：和平纪念碑",
+        "url": "https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_102/index.html"
+      },
+      {
+        "title": "古物古迹办事处：和平纪念碑文物价值评估",
+        "url": "https://www.amo.gov.hk/filemanager/amo/common/form/dminfo/DM102_Related_Information_En.pdf"
+      }
+    ]
+  },
+  {
+    "kind": "hongkongclub",
+    "nameZh": "香港会所大厦",
+    "nameEn": "The Hong Kong Club Building",
+    "architect": "Harry Seidler & Associates；合作建筑师：巴马丹拿",
+    "designDate": "1980年（建筑师所列设计至落成周期为1980—1984年）",
+    "completionDate": "1984年",
+    "height": null,
+    "floorArea": "25,000平方米（建筑师项目记录）",
+    "floors": "22层，含17层办公（1984年建筑业导报记载）",
+    "style": "大跨度预应力混凝土结构，火烧花岗岩饰面",
+    "concept": "办公塔楼跨越四层高的会所基座，以34米的外立面跨度和17米的内部跨度，释放下方会所的无柱空间。",
+    "stories": [
+      {
+        "title": "让结构成为立面",
+        "text": "立面上有节奏的横向构件来自大跨度结构安排。建筑师把支撑办公楼的结构直接转化为建筑外观，也为下方会所留下灵活布置的室内空间。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Harry Seidler & Associates：Hong Kong Club",
+        "url": "https://www.seidler.com.au/?id=24"
+      },
+      {
+        "title": "香港中文大学建筑资料库：1984年《建筑业导报》香港会所大厦",
+        "url": "https://hkapi.lib.cuhk.edu.hk/items/138e61fa-326f-477d-acc0-0d89aa894f0b"
+      }
+    ]
+  },
+  {
+    "kind": "fareast",
+    "nameZh": "远东金融中心",
+    "nameEn": "Far East Finance Centre",
+    "architect": "Wong & Ouyang（王欧阳）",
+    "designDate": null,
+    "completionDate": "1982年",
+    "height": "176.1米（建筑高度）",
+    "floorArea": null,
+    "floors": "地上48层",
+    "style": "金色反射玻璃幕墙的高层办公建筑",
+    "concept": "为在地契限制内取得最大高度，设计优化标准层面积，并把核心筒放到景观较弱的一侧。四面统一的金色反射玻璃，将修长塔楼与横向低层裙楼形成对比。",
+    "stories": [
+      {
+        "title": "背面也披上金色玻璃",
+        "text": "即使电梯和服务核心集中在一端，建筑师仍让四个立面都使用金色反射玻璃，让塔楼从不同街道方向看过去保持完整的金色轮廓。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Wong & Ouyang：Far East Finance Centre",
+        "url": "https://www.wongouyang.com/projects/far-east-finance-centre/"
+      },
+      {
+        "title": "CVU / CTBUH 高层建筑数据库：Far East Finance Centre",
+        "url": "https://www.skyscrapercenter.com/building/far-east-finance-centre/2477"
+      }
+    ]
+  },
+  {
+    "kind": "lippo-high",
+    "nameZh": "力宝中心·高塔",
+    "nameEn": "Lippo Centre — Higher Tower",
+    "architect": "Paul Rudolph；合作建筑师：Wong & Ouyang（王欧阳）",
+    "designDate": "1984年（现存设计图）；设计及建造历时1984—1988年",
+    "completionDate": "1988年",
+    "height": "186米（建筑高度）",
+    "floorArea": null,
+    "floors": "地上48层",
+    "style": "现代主义；雕塑般起伏的玻璃双塔",
+    "concept": "凸出的办公体块使塔楼轮廓层层变化。Rudolph希望玻璃反射香港不断变化的天空与光线，让高楼产生轻盈、消融于天空的视觉感受。",
+    "stories": [
+      {
+        "title": "没有建成的空中桥",
+        "text": "Rudolph曾提议在两塔之间设置交错连桥。根据其1986年访谈记录，发展商认为连桥会使办公楼像自己在印尼的纺织厂，因而没有采用。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Paul Rudolph Institute：Lippo Centre 项目档案",
+        "url": "https://www.paulrudolph.institute/198406-lippo"
+      },
+      {
+        "title": "美国国会图书馆：1984年 Bond Centre 标准层图纸",
+        "url": "https://www.loc.gov/item/2012646468/"
+      },
+      {
+        "title": "CVU / CTBUH 高层建筑数据库：Lippo Tower",
+        "url": "https://www.skyscrapercenter.com/hong-kong/lippo-tower/2114/"
+      }
+    ]
+  },
+  {
+    "kind": "lippo-low",
+    "nameZh": "力宝中心·低塔",
+    "nameEn": "Lippo Centre — Lower Tower",
+    "architect": "Paul Rudolph；合作建筑师：Wong & Ouyang（王欧阳）",
+    "designDate": "1984年（现存设计图）；设计及建造历时1984—1988年",
+    "completionDate": "1988年",
+    "height": "172米（建筑高度）",
+    "floorArea": null,
+    "floors": "地上44层",
+    "style": "现代主义；雕塑般起伏的玻璃双塔",
+    "concept": "双塔采用相近的平面、不同的高度，并由共同基座连接。Rudolph希望下层空间成为城市中的会面场所，让繁忙街道与相对宁静的大堂形成过渡。",
+    "stories": [
+      {
+        "title": "图纸上的 Bond Centre",
+        "text": "美国国会图书馆保存的1984年图纸仍使用 Bond Centre 这个旧名称。项目于1988年改名为 Lippo Centre，即今天的力宝中心。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Paul Rudolph Institute：Lippo Centre 项目档案",
+        "url": "https://www.paulrudolph.institute/198406-lippo"
+      },
+      {
+        "title": "美国国会图书馆：1984年 Bond Centre 标准层图纸",
+        "url": "https://www.loc.gov/item/2012646468/"
+      },
+      {
+        "title": "CVU / CTBUH 高层建筑数据库：Peregrine Tower, Lippo Centre",
+        "url": "https://www.skyscrapercenter.com/building/id/2637"
+      }
+    ]
+  },
+  {
+    "kind": "fairmont",
+    "nameZh": "东昌大厦",
+    "nameEn": "Fairmont House",
+    "architect": "Andrew Lee King Fun & Associates",
+    "designDate": null,
+    "completionDate": "1982年",
+    "height": "114.3米（建筑高度）",
+    "floorArea": "约20,800平方米（办公建筑面积）",
+    "floors": "地上28层",
+    "style": null,
+    "concept": null,
+    "stories": [
+      {
+        "title": "红棉路上的办公楼",
+        "text": "东昌大厦位于红棉路8号，在中环与金钟交界处。港铁将其列入金钟站相关物业，记录落成年份为1982年，办公面积约20,800平方米。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "港铁：金钟站物业—东昌大厦",
+        "url": "https://www.mtr.com.hk/en/corporate/properties/il_admiralty.html"
+      },
+      {
+        "title": "CVU / CTBUH 高层建筑数据库：Fairmont House",
+        "url": "https://www.skyscrapercenter.com/building/fairmont-house/39759"
+      },
+      {
+        "title": "KHI Holdings：Fairmont House 物业资料",
+        "url": "https://www.khiholdings.com/property_investment/fairmonthouse/"
+      }
+    ]
+  },
+  {
+    "kind": "plaza",
+    "nameZh": "中环广场",
+    "nameEn": "Central Plaza",
+    "architect": "刘荣广伍振民建筑师事务所 Dennis Lau & Ng Chun Man Architects & Engineers（今 DLN）",
+    "designDate": null,
+    "completionDate": "1992年",
+    "height": "374米（包括塔顶桅杆）",
+    "floorArea": "约1,180,000平方英尺可出租面积（主楼及附楼合计；不是总建筑面积）",
+    "floors": "主楼75层，另有3层地下停车场（业主公布口径）",
+    "style": "带古典构图的现代玻璃摩天楼；室内结合新古典与后现代主题",
+    "concept": "采用削去尖角的三角形平面，使两个主要立面充分面向维多利亚港。金、银色镀膜玻璃和陶瓷彩釉玻璃构成竖向线条，塔冠及桅杆强化天际线识别；地面花园广场向街区开放。",
+    "stories": [
+      {
+        "title": "用颜色报时的塔冠",
+        "text": "塔顶的 Lightime 灯光装置与香港天文台时钟同步。四道灯带分别代表15分钟，按固定的六小时颜色循环逐道变色，让远处的人也能通过塔冠读时间。",
+        "category": "documented"
+      },
+      {
+        "title": "名叫中环，却在湾仔",
+        "text": "中环广场实际位于湾仔港湾道18号。建筑不仅追求从办公室看海，也把“被海港两岸看见”列为设计目标；连桥与地面公共广场则承担日常步行联系。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "中环广场管理公司：Introduction / Lightime（高度、层数、可出租面积与报时灯光）",
+        "url": "https://www.centralplaza.com.hk/"
+      },
+      {
+        "title": "中环广场：Technical Fitting-out Guides Rev.8，2025，第2–5页（落成、建筑师及设计理念）",
+        "url": "https://www.centralplaza.com.hk/wp-content/uploads/2025/07/Technical-Fitting-out-Guides-CP-MK-FRD010-Rev.8.pdf"
+      }
+    ]
+  },
+  {
+    "kind": "hkcec",
+    "nameZh": "香港会议展览中心（1997年扩建新翼）",
+    "nameEn": "Hong Kong Convention and Exhibition Centre — 1997 Extension",
+    "architect": "Skidmore, Owings & Merrill（SOM）与王欧阳（香港）有限公司 Wong & Ouyang",
+    "designDate": "1994年完成设计（SOM公布）",
+    "completionDate": "1997年（本条目指曲面屋顶的新翼扩建部分）",
+    "height": "55米（SOM公布的1997年扩建项目高度）",
+    "floorArea": "158,000平方米总建筑面积（1997年扩建项目，非整个会展综合体）",
+    "floors": "6层（1997年扩建部分主要楼层）",
+    "style": "现代滨海会展建筑；以大跨度曲面屋顶塑造轮廓",
+    "concept": "新翼三面临海，起伏的翼状屋顶既形成海港地标，也覆盖大型无柱会展空间。建筑基部结合餐饮、商店、画廊等公共空间，使会展设施与滨海城市生活相接。",
+    "stories": [
+      {
+        "title": "1997年的历史现场",
+        "text": "1997年6月30日晚至7月1日凌晨，中英香港政权交接仪式在扩建新翼前厅举行。因此这里既是会展设施，也是香港现代历史的重要现场。",
+        "category": "documented"
+      },
+      {
+        "title": "屋顶不是单纯的外形装饰",
+        "text": "SOM记录的会堂无柱跨度达到80米，拱顶空间约75英尺高。起伏屋顶与大跨度空间相互配合，为展览和会议留出灵活布置的场地。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "SOM：Hong Kong Convention and Exhibition Centre（设计年、扩建规模与屋顶）",
+        "url": "https://www.som.com/projects/hong-kong-convention-and-exhibition-centre/"
+      },
+      {
+        "title": "协兴建筑：Hong Kong Convention and Exhibition Centre Phase II（建筑师、六层与落成）",
+        "url": "https://www.hiphing.com.hk/en/projects/details.php?id=8"
+      },
+      {
+        "title": "香港政府年报1997：政权交接仪式及有关庆典",
+        "url": "https://www.yearbook.gov.hk/1997/ch2/c2a.htm"
+      }
+    ]
+  },
+  {
+    "kind": "oneifc",
+    "nameZh": "国际金融中心一期",
+    "nameEn": "One International Finance Centre",
+    "architect": "西萨·佩里 César Pelli",
+    "designDate": null,
+    "completionDate": "1998年",
+    "height": "210米（IFC业主ESG报告口径）",
+    "floorArea": "784,000平方英尺（香港旅游事务署公布面积，约72,836平方米）",
+    "floors": "39层（IFC业主及香港旅游事务署口径）",
+    "style": "延续经典摩天楼比例的现代办公塔楼",
+    "concept": "业主将一期、二期共同解释为延续经典摩天楼传统的双塔，以清晰的竖向秩序表达力量与稳重。一期属于结合办公、商场与酒店的中环滨海综合体，而不是独立的孤立办公楼。",
+    "stories": [
+      {
+        "title": "比二期更早出现的海滨塔楼",
+        "text": "一期在1998年落成，二期则在2003年完成。今天两塔经常被一起认识，但一期先行建立了国际金融中心作为商务地址的地位。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "IFC业主：ESG Report 2023/24，One ifc章节（一期落成、高度和层数）",
+        "url": "https://ifc.com.hk/media/ifc-ESG-Report-2324.pdf"
+      },
+      {
+        "title": "香港旅游事务署：One International Finance Centre（一期面积及两期落成年份）",
+        "url": "https://www.tourism.gov.hk/symphony/english/participating/participating_hk_24.html"
+      },
+      {
+        "title": "IFC：About us（两塔建筑师、经典摩天楼理念及综合体功能）",
+        "url": "https://ifc.com.hk/en/about-us/"
+      }
+    ]
+  },
+  {
+    "kind": "icc",
+    "nameZh": "环球贸易广场",
+    "nameEn": "International Commerce Centre",
+    "architect": "Kohn Pedersen Fox（KPF）；合作建筑师：王欧阳 Wong & Ouyang",
+    "designDate": null,
+    "completionDate": "2010年",
+    "height": "484米（CTBUH建筑高度）",
+    "floorArea": "274,064平方米塔楼总建筑面积（CTBUH口径，不含相连裙房等）",
+    "floors": "地上108层、地下4层（CTBUH物理层数）；KPF项目介绍称118层，统计口径不同",
+    "style": "现代超高层综合体；玻璃幕墙与细微收分的塔身",
+    "concept": "KPF把塔楼视为九龙站交通枢纽上的高密度城市节点。内凹转角逐渐收分，塔身底部曲线向外展开为三侧遮棚和北侧中庭，在结构表现、行人庇护与铁路、商场联系之间建立统一关系。",
+    "stories": [
+      {
+        "title": "一栋塔楼里的垂直城市",
+        "text": "塔楼容纳办公室、全景观景台及香港丽思卡尔顿酒店，并与九龙站和周边商场联系。KPF强调的重点不仅是高度，还包括交通与多种用途的连接。",
+        "category": "documented"
+      },
+      {
+        "title": "为什么有108层和118层两种说法",
+        "text": "KPF项目介绍使用118层；CTBUH按实际主要楼层统计为地上108层。楼层编号、宣传口径与物理层数不能直接等同，本介绍保留两种来源，避免把它们误判为两座不同建筑。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "KPF：International Commerce Centre（建筑师、118层、功能与设计理念）",
+        "url": "https://www.kpf.com/project/international-commerce-centre"
+      },
+      {
+        "title": "CTBUH / The Skyscraper Center：International Commerce Centre（高度、物理层数、落成、塔楼面积）",
+        "url": "https://www.skyscrapercenter.com/building/international-commerce-centre/137"
+      }
+    ]
+  },
+  {
+    "kind": "wheel",
+    "nameZh": "香港摩天轮",
+    "nameEn": "Hong Kong Observation Wheel",
+    "architect": "游乐设施制造：Dutch Wheels；吊舱制造：POMA（非传统建筑师项目）",
+    "designDate": null,
+    "completionDate": "2014年12月开放",
+    "height": "60米（设施总高度）",
+    "floorArea": null,
+    "floors": "不适用；设42个吊舱",
+    "style": "滨海观景游乐设施；辐条式轮体的开放结构",
+    "concept": "以缓慢变化的观景高度，把中环天际线、海港和九龙景观连接在一次乘坐体验中。它的主要空间是随轮体转动的吊舱，不宜按普通楼房的建筑层数和楼面面积衡量。",
+    "stories": [
+      {
+        "title": "为海港风况调整的摩天轮",
+        "text": "制造商 Dutch Wheels 说明，这座60米高的摩天轮为当地较强风况作过调整，并设置42个吊舱来应对预期客流。看似轻盈的轮体，其实同时回应了海港环境与运载需求。",
+        "category": "documented"
+      },
+      {
+        "title": "吊舱也是一座小型观景室",
+        "text": "POMA制造的吊舱采用封闭空调空间，让乘客从不同高度观看海港与城市。摩天轮于2014年12月开放，随后成为中环海滨的醒目标志。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Dutch Wheels：Hong Kong Observation Wheel（制造、风况、吊舱与开放时间）",
+        "url": "https://www.dutchwheels.com/en/portfolio/hong-kong-observation-wheel"
+      },
+      {
+        "title": "POMA：Hong Kong Observation Wheel（吊舱制造及空调设施；采用正文和技术表的42舱）",
+        "url": "https://www.poma.net/en/work/hong-kong-wheel/"
+      },
+      {
+        "title": "香港机电工程署：Safe Park Trivia 1（2014年12月开放、60米、42舱）",
+        "url": "https://www.emsd.gov.hk/safepark/en/trivia/trivia1.html"
+      }
+    ]
+  },
+  {
+    "kind": "old-boc",
+    "nameZh": "中国银行大厦",
+    "nameEn": "Bank of China Building",
+    "architect": "巴马丹拿 Palmer & Turner",
+    "designDate": null,
+    "completionDate": "1951年落成；同年11月19日启用",
+    "height": "约73.7米（现有城市测绘体量）",
+    "floorArea": null,
+    "floors": "17层",
+    "style": "装饰艺术风格；花岗岩立面、连续竖向窗带与阶梯退台",
+    "concept": "厚重的花岗岩外墙由细长窗槽切分，纵向石材线条贯穿塔身；顶部逐级退台，底部以石狮和深入口强调银行的公共门面。",
+    "stories": [
+      {
+        "title": "旧中银大厦",
+        "text": "位于德辅道中与银行街交界，1951年落成，由巴马丹拿设计。照片中的红色银行标志及开放式屋顶支架按现代状态补充。",
+        "category": "documented"
+      }
+    ],
+    "sources": [
+      {
+        "title": "古物咨询委员会：旧中国银行大厦历史建筑评估",
+        "url": "https://www.aab.gov.hk/filemanager/aab/common/historicbuilding/en/89_Appraisal_En.pdf"
+      }
+    ]
+  }
+]

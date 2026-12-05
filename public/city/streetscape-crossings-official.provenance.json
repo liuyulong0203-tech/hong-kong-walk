@@ -1,0 +1,46 @@
+{
+  "status": "complete",
+  "checked_on": "2026-09-09",
+  "provider": "Hong Kong Transport Department",
+  "dataset": "Road Network (2nd Generation)",
+  "resource_title": "Zebra crossing, yellow box, toll plaza and cul-de-sac",
+  "resource_page": "https://data.gov.hk/en-data/dataset/hk-td-tis_15-road-network-v2/resource/d0965303-3a5d-40b5-b65a-8516249d4290",
+  "download_url": "https://static.data.gov.hk/td/road-network-v2/TRAFFIC_FEATURES.gml",
+  "dictionary_url": "https://static.data.gov.hk/td/road-network-v2/dataspec/rdnet_dataspec.zip",
+  "dictionary_verification": "rdnet_dataspec_gml.pdf page 10 section 5: FEATURE_TYPE 1 = Zebra Crossing.",
+  "resource_last_updated_as_displayed": "2026-07-30",
+  "format": "GML",
+  "update_frequency": "Monthly",
+  "source_bytes": 4724106,
+  "source_sha256": "212738b6fc9c330498b3c27375bf6ba586c073252987dda8ee49fa74d4bb45d5",
+  "source_feature_type_counts": {
+    "4": 796,
+    "1": 264,
+    "2": 1886,
+    "3": 19
+  },
+  "feature_type_filter": "FEATURE_TYPE=1",
+  "source_crossings_before_clip": 264,
+  "crossings_inside_5km": 36,
+  "source_crs": "EPSG:2326 (Hong Kong 1980 Grid System)",
+  "output_crs": "EPSG:4326 (WGS84)",
+  "coordinate_order": "Source GML easting/northing; output GeoJSON longitude/latitude.",
+  "transform_library": "Esri ArcGIS REST GeometryServer project; Python urllib with default SSL certificate validation",
+  "projection_service": "https://tasks.arcgisonline.com/ArcGIS/rest/services/Geometry/GeometryServer/project",
+  "projection_service_documentation": "https://developers.arcgis.com/rest/services-reference/enterprise/project/",
+  "transform_operation": "ArcGIS GeometryServer: Hong_Kong_1980_To_WGS_1984_1 (WKID 1825), transformForward=true",
+  "transform_stated_accuracy_m": null,
+  "center": [
+    114.1593,
+    22.2854
+  ],
+  "radiusMeters": 5000,
+  "clip_method": "Preserve only source points with hypot(x,z)<=5000 using the exact existing scene projection.",
+  "scene_projection": "x=(lon-114.1593)*111319.49*cos(22.2854deg), z=(22.2854-lat)*110760",
+  "limitations": [
+    "This resource contains zebra crossings, not a complete inventory of every signal-controlled pedestrian crossing.",
+    "Source geometry is a point. Crossing width, stripe extent and direction are not supplied and cannot be claimed as surveyed.",
+    "Source point positions were reprojected and clipped without snapping or relocation.",
+    "The last-updated date above is the resource web page date, while each feature retains its original update fields."
+  ]
+}

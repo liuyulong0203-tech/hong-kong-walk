@@ -1,0 +1,39 @@
+{
+  "roads": {
+    "count": 140,
+    "minLength": 203.1231208909851,
+    "maxLength": 1597.5480067095616,
+    "maxSampleStep": 3.0007685682171243,
+    "maxTurnDegrees": 69.90507474076637,
+    "openDeclaredLoops": 0,
+    "maxTerrainHeightErrorMeters": 0.0011840000006574647,
+    "busSafeCount": 118
+  },
+  "walks": {
+    "count": 520,
+    "minLength": 30.00295807381565,
+    "maxLength": 426.25609196968225,
+    "maxSampleStep": 3.000336647778647,
+    "maxTurnDegrees": 153.18826220360265,
+    "openDeclaredLoops": 0,
+    "maxTerrainHeightErrorMeters": 0.004359999999019232
+  },
+  "trams": {
+    "count": 11,
+    "minLength": 303.91902843281076,
+    "maxLength": 7896.728537280293,
+    "maxSampleStep": 3.0010614788770655,
+    "maxTurnDegrees": 27.81685123641732,
+    "openDeclaredLoops": 0,
+    "maxTerrainHeightErrorMeters": 0.0005899999999950112
+  },
+  "tracks": {
+    "count": 19,
+    "minLength": 7.5060584167836195,
+    "maxLength": 7896.728537280293,
+    "maxSampleStep": 3.0010614788770655,
+    "maxTurnDegrees": 27.81685123641732,
+    "openDeclaredLoops": 0,
+    "maxTerrainHeightErrorMeters": 0.0005899999999950112
+  }
+}
