@@ -1,0 +1,6 @@
+.pedestrian-dialogue-layer{position:fixed;inset:0;z-index:12;overflow:hidden;pointer-events:none;user-select:none}
+.pedestrian-dialogue-bubble{position:absolute;max-width:min(216px,42vw);padding:8px 12px;border:1px solid rgba(238,239,227,.5);border-radius:10px;background:rgba(22,29,32,.88);box-shadow:0 3px 14px rgba(0,0,0,.2);color:#fbf8e9;font:600 14px/1.5 "Microsoft JhengHei","PingFang TC",sans-serif;letter-spacing:.025em;white-space:nowrap;transform:translate(-50%,-135%);animation:pedestrian-bubble-appear .18s ease-out;pointer-events:none}
+.pedestrian-dialogue-bubble::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;border-right:1px solid rgba(238,239,227,.5);border-bottom:1px solid rgba(238,239,227,.5);background:#161d20;transform:translateX(-50%) rotate(45deg)}
+@keyframes pedestrian-bubble-appear{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){.pedestrian-dialogue-bubble{font-size:12px;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.pedestrian-dialogue-bubble{animation:none}}
