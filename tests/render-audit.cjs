@@ -1,0 +1,14 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,f);
+const T=require('three'),{auditSceneRender}=require('../app/render-audit.ts');
+const scene=new T.Scene(),city=new T.Group();city.name='Central_5000m_reference_reconstruction';scene.add(city);
+const camera=new T.PerspectiveCamera(48,1,.3,22000);camera.position.set(0,0,20);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+const group=new T.Group();group.name='Landmark';city.add(group);
+const boxes=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),5);boxes.name='Instances';for(let i=0;i<5;i++)boxes.setMatrixAt(i,new T.Matrix4().makeTranslation(i-2,0,0));boxes.count=3;group.add(boxes);
+const hidden=new T.Group();hidden.visible=false;hidden.add(new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial()));group.add(hidden);
+const outside=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial());outside.position.set(10000,0,0);group.add(outside);
+const glazing=new T.Mesh(new T.PlaneGeometry(),new T.MeshStandardMaterial({transparent:true,side:T.DoubleSide}));glazing.geometry.setDrawRange(0,3);group.add(glazing);
+scene.updateMatrixWorld();const audit=auditSceneRender(scene,camera);
+assert.equal(audit.drawCalls,3);assert.equal(audit.triangles,38);assert.equal(audit.instances,4);assert.equal(audit.rejectedByFrustum,1);assert.equal(audit.groups.length,1);assert.equal(audit.groups[0].name,'Landmark');
+assert.equal(boxes.count,3,'inspection preserves instance selections');assert.equal(hidden.visible,false,'inspection never re-enables hidden detail');
+console.log(JSON.stringify({status:'passed',scenarios:['hidden parents','camera frustum','active instance count','indexed draw ranges','double-sided transparent passes','city ownership attribution'],audit}));

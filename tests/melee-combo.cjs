@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path'),assert=require('assert'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {createMeleeCombo}=require('../app/melee-combo.ts'),hits=[],c=createMeleeCombo(s=>hits.push(s)),step=(s)=>{for(let t=0;t<s;t+=.01)c.update(.01);};
+c.press();step(.1);assert.equal(hits.length,0);for(let i=0;i<50;i++)c.press();step(.9);assert.deepEqual(hits,['left','right']);step(.6);assert.equal(hits.length,2,'button hold/spam can queue only one successor');
+c.press();step(.8);assert.deepEqual(hits,['left','right','kick']);c.press();step(.5);assert.equal(hits.at(-1),'left');step(1);c.press();step(.3);assert.equal(hits.at(-1),'left','combo resets after idle');
+const n=hits.length;c.cancel();step(1);assert.equal(hits.length,n,'cancel cannot hit later');c.press();c.cancel();step(1);assert.equal(hits.length,n);assert.equal(c.state().strike,null);console.log('melee combo: ordered attacks, impact timing, bounded buffer, idle reset and cancellation passed');

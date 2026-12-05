@@ -1,0 +1,11 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+require.extensions['.tsx']=(m,f)=>{const original=m.require.bind(m);m.require=id=>id==='@/components/ui/button'?{Button:({variant,...props})=>React.createElement('button',props)}:original(id);m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);};
+const {DrivingHud}=require('../app/driving-hud.tsx');
+const state={active:true,kind:'teslaroadster',speedKmh:30,gear:'D',damage:0,name:'Roadster',camera:'跟车',audio:{enabled:true},jetCooldown:0,jetHeight:0,jetActive:false};
+const html=changes=>renderToStaticMarkup(React.createElement(DrivingHud,{world:{drivingState:()=>({...state,...changes})}}));
+const ready=html({});assert(ready.includes('E 喷气跃起 · 冷却 4 秒'));assert(ready.includes('电机声：开'));assert(ready.includes('180'),'Roadster retains the car speedometer scale');
+assert(html({jetCooldown:2.45}).includes('E 喷气冷却 2.5 秒'));
+const airborne=html({jetActive:true,jetHeight:2.12,jetCooldown:3.7});assert(airborne.includes('离地 2.1 m'));assert(/<button[^>]*disabled=""[^>]*>跃起中 · 暂不可下车<\/button>/.test(airborne),'airborne dismount is disabled in the real HUD');
+assert(html({drifting:true}).includes('漂移中 · 松开空格恢复抓地'));
+assert(!html({kind:'sedan'}).includes('E 喷气'),'ordinary vehicles do not advertise Roadster powers');
+console.log(JSON.stringify({status:'passed',scenarios:['ready E hint','4-second cooldown','electric label','correct speed scale','airborne disabled dismount','drift feedback','other cars unchanged']}));

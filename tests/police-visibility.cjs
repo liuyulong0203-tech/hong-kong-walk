@@ -1,0 +1,18 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),root=path.resolve(__dirname,'..'),ts=require(root+'/node_modules/typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,f);
+const T=require('three'),{createPolicePlay,POLICE_RENDER_DISTANCE}=require('../app/police-play.ts');
+let enabled=true,wanted=3,present=true;const damage=[],target={position:new T.Vector3(),driving:false,speed:0};
+const police=createPolicePlay({roads:[{p:[[-180,0,0],[180,0,0]]}],getTarget:()=>present?target:null,wanted:()=>wanted,enabled:()=>enabled,ground:(_x,_z,y)=>y??0,clear:()=>true,damage:n=>damage.push(n),forceExit(){},arrest(){},officerKilled(){}});
+const tick=seconds=>{for(let i=0;i<Math.ceil(seconds/.05);i++)police.update(.05);};
+assert.equal(POLICE_RENDER_DISTANCE,50);tick(.05);const car=police.root.getObjectByName('HK_Police_Car_0');assert(police.stats().cars>0);assert(car.position.distanceTo(target.position)>50);assert.equal(car.visible,false,'spawned patrol simulates arrival outside the 50m render cutoff');
+const start=car.position.clone();tick(.5);assert(car.position.distanceTo(start)>0,'hidden patrol still moves on its route');
+enabled=false;
+for(const [distance,visible] of [[49.999,true],[50,true],[50.001,false],[500,false]]){target.position.copy(car.position).x+=distance;police.update(0);assert.equal(car.visible,visible,`car distance ${distance}`);}
+target.position.copy(car.position).y+=50.001;police.update(0);assert.equal(car.visible,false,'cutoff includes vertical separation');
+target.position.set(0,0,0);enabled=true;tick(7);const officer=police.stats().people.find(p=>p.deployed&&p.health>0);assert(officer,'officers deploy normally after hidden arrival');const body=police.root.getObjectByName('HK_Police_Officer_'+officer.id),position=body.position.clone();enabled=false;
+for(const [distance,visible] of [[50,true],[50.001,false],[49.999,true]]){target.position.copy(position).z+=distance;police.update(0);assert.equal(body.visible,visible,`officer distance ${distance}`);}
+target.position.copy(position).z+=80;police.update(0);assert.equal(body.visible,false);assert.equal(police.canOccupyPlayer(position.x,position.y,position.z),false,'hidden living officers retain collision');const origin=position.clone().add(new T.Vector3(0,1.1,-2)),dir=new T.Vector3(0,0,1);assert.equal(police.rayHit(origin,dir,5)?.person,officer.id,'render cutoff does not remove shot targets');assert(police.meleeCandidates(position.clone().add(new T.Vector3(0,0,-1.5)),dir).some(p=>p.id===officer.id),'melee queries depend on simulation state, not mesh visibility');
+const before=body.position.clone();enabled=true;tick(.2);assert(body.position.distanceTo(before)>0,'hidden officers keep pursuing');
+enabled=false;target.position.copy(body.position).z+=10;police.update(0);assert.equal(body.visible,true);police.hit(officer.id,100);police.update(0);assert.equal(body.visible,true,'nearby defeated officer retains the existing corpse display period');target.position.copy(body.position).z+=51;police.update(0);assert.equal(body.visible,false,'dead bodies obey the same strict render radius');
+present=false;police.update(0);assert.equal(police.stats().renderedCars,0);assert.equal(police.stats().renderedOfficers,0);assert(police.stats().cars>0,'no target hides units without destroying their simulation');
+police.dispose();console.log(JSON.stringify({status:'passed',renderDistance:50,scenarios:['hidden arrival still moves','exact boundary','height separation','near restoration','living collision','shot and melee queries','hidden pursuit','corpse cutoff','absent target']}));
