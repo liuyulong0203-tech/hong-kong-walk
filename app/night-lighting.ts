@@ -1,6 +1,7 @@
 import * as T from 'three';
+import {suiteLighting} from './harbour-film/waterfront.js';
 
-type Mask='hk-facade'|'hk-frame-fill'|'pane-grid'|'footprint'|'glass'|'henderson'|'boc'|'facade-glass'|'facade-stone'|'facade-old'|'facade-porthole';
+type Mask='floor-bands'|'lippo-rows'|'bronze-office'|'recessed-office'|'hk-facade'|'hk-frame-fill'|'pane-grid'|'footprint'|'glass'|'henderson'|'boc'|'facade-glass'|'facade-stone'|'facade-old'|'facade-porthole';
 type LitMaterial=T.MeshStandardMaterial;
 type Usage={mesh:T.Mesh;slot:number;mask:Mask|null};
 const excludedGlass=/balustrade|guard|railing|handrail|shelter|canopy|vortex|vessel|water|photovoltaic|structural_glass_fins|curved_roof/i;
@@ -18,6 +19,10 @@ function windowMask(mesh:T.Mesh,material:T.Material):Mask|null{
  if(!(material instanceof T.MeshStandardMaterial)||!isBuilding(mesh))return null;
  const name=material.name;
  if(excludedGlass.test(name)||nonWindowGlass.has(name.replace(/_Local_PBR$/,''))||material.userData.nightLighting===false)return null;
+ if(material.userData.officeWindowFinish==='floor-bands')return 'floor-bands';
+ if(material.userData.officeWindowFinish==='lippo')return 'lippo-rows';
+ if(material.userData.officeWindowFinish==='bronze')return 'bronze-office';
+ if(material.userData.officeWindowFinish==='neutral')return 'recessed-office';
  if(material.userData.hkFacadeAtlas)return material.userData.hkFacadeFrameFill?'hk-frame-fill':'hk-facade';
  if(mesh.name==='Simplified_official_footprints')return 'footprint';
  if(material.userData.architecturalPaneGrid)return mesh.geometry.getAttribute('uv')?'pane-grid':'glass';
@@ -34,10 +39,10 @@ function windowMask(mesh:T.Mesh,material:T.Material):Mask|null{
  return null;
 }
 
-function injectWindows(shader:T.WebGLProgramParametersWithUniforms,mask:Mask,factor:{value:number}){
+function injectWindows(shader:T.WebGLProgramParametersWithUniforms,mask:Mask,factor:{value:number},rows?:{base:number;pitch:number;seed:number}){
  shader.uniforms.cityNightFactor=factor;
  const coords=mask==='footprint'?'vec2((position.x+position.z)/3.2,position.y/3.4)':
-  mask==='hk-facade'||mask==='hk-frame-fill'?'uv*vec2(2.,4.)':mask==='pane-grid'?'uv':mask==='henderson'?'uv*vec2(78.,76.)':mask==='boc'?'uv':mask.startsWith('facade-')?'uv*4.':
+  mask==='hk-facade'||mask==='hk-frame-fill'?'uv*vec2(2.,4.)':(mask==='floor-bands'||mask==='pane-grid'||mask==='lippo-rows'||mask==='bronze-office'||mask==='recessed-office')?'uv':mask==='henderson'?'uv*vec2(78.,76.)':mask==='boc'?'uv':mask.startsWith('facade-')?'uv*4.':
   'vec2((abs(cityNightNormal.x)>abs(cityNightNormal.z)?cityNightWorld.z:cityNightWorld.x)/9.,cityNightWorld.y/6.5)';
  const varyings='\nvarying vec2 cityNightCell;varying vec3 cityNightWorld;varying vec3 cityNightNormal;';
  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>'+varyings);
@@ -51,11 +56,72 @@ function injectWindows(shader:T.WebGLProgramParametersWithUniforms,mask:Mask,fac
   float cityNightRectangle(vec2 cell,vec2 aa,float left,float right,float low,float high){
    return smoothstep(left,left+aa.x,cell.x)*(1.-smoothstep(right-aa.x,right,cell.x))*smoothstep(low,low+aa.y,cell.y)*(1.-smoothstep(high-aa.y,high,cell.y));
   }
+  ${suiteLighting.replaceAll('roomHash','cityNightHash')}
   ${mask==='glass'?`float cityNightRegionOccupied(vec2 index){
    float room=cityNightHash(index+vec2(19.7,7.3));
    float office=step(.88,cityNightHash(vec2(floor(index.x/7.),index.y)+vec2(83.1,41.7)));
    return max(office,step(.68181818,room));
   }`:''}`);
+ if(mask==='floor-bands'){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   if(cityNightFactor>.0001){
+    float level=cityNightCell.y;
+    float occupied=step(.45,cityNightHash(vec2(floor(level),37.)));
+    float y=fract(level),aa=clamp(.5*fwidth(level),.001,.18);
+    float band=smoothstep(.29-aa,.29+aa,y)*(1.-smoothstep(.72-aa,.72+aa,y));
+    float strip=mix(occupied*band,.24,smoothstep(.5,1.5,fwidth(level)));
+    totalEmissiveRadiance+=cityNightFactor*strip*vec3(.45,.385,.30);
+   }`);
+  return;
+ }
+ if(mask==='lippo-rows'&&rows){
+  shader.uniforms.cityOfficeRows={value:new T.Vector3(rows.base,rows.pitch,rows.seed)};
+  shader.fragmentShader='uniform vec3 cityOfficeRows;\n'+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   if(cityNightFactor>.0001){
+    float level=(cityNightWorld.y-cityOfficeRows.x)/cityOfficeRows.y+cityOfficeRows.z;
+    float storey=floor(level),y=fract(level);
+    float aa=clamp(.5*fwidth(level),.001,.2);
+    float floorKey=cityNightHash(vec2(storey,13.9));
+    float occupied=step(.54,floorKey);
+    float strip=smoothstep(.28-aa,.34+aa,y)*(1.-smoothstep(.64-aa,.72+aa,y));
+    // Long suites wrap the folded glass. Partitions and mullions modulate
+    // brightness inside a run; individual panes never switch that run off.
+    float along=dot(cityNightWorld.xz,vec2(.087,.051))+floorKey*27.;
+    float run=smoothstep(-.85,-.39,cos(along));
+    float frame=smoothstep(.012,.075+min(.12,fwidth(cityNightCell.x)),abs(fract(cityNightCell.x+.5)-.5));
+    float strength=occupied*run*strip*(.78+.22*frame);
+    strength=mix(strength,.085,smoothstep(.45,1.4,fwidth(level)));
+    vec3 light=mix(vec3(.75,.72,.62),vec3(.79,.84,.87),cityNightHash(vec2(storey,7.1)));
+    totalEmissiveRadiance+=cityNightFactor*strength*light*.78;
+   }`);
+  return;
+ }
+ if(mask==='bronze-office'||mask==='recessed-office'){
+  // Reflected light remains visible between offices. The visible interior
+  // stops at the slab, even where the same tenancy spans several adjacent bays.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   if(cityNightFactor>.0001){
+    vec2 index=floor(cityNightCell),pane=fract(cityNightCell),footprint=fwidth(cityNightCell);
+    vec2 aa=clamp(footprint*.5,vec2(.002),vec2(.14));
+    float floorKey=cityNightHash(vec2(index.y,12.7));
+    float shift=floor(4.*floorKey);
+    float suite=cityNightHash(vec2(floor((index.x+shift)/4.),index.y));
+    float occupied=step(${mask==='bronze-office'?'.69':'.76'},suite+.28*(floorKey-.5));
+    float blind=cityNightHash(index+vec2(24.1,7.3));
+    float opening=cityNightRectangle(pane,aa,.025,.975,.18,.95-.19*blind);
+    float ceiling=cityNightRectangle(pane,aa,.12,.86,.65,.73);
+    float sillShade=smoothstep(.18,.50,pane.y);
+    float dividerShade=1.-.32*(1.-smoothstep(.025,.065+aa.x,abs(pane.x-.77)))*step(.72,blind);
+    float light=occupied*(opening*(.30+.42*sillShade)*(.61+.39*blind)*dividerShade+ceiling*.27);
+    float distant=smoothstep(.55,1.6,max(footprint.x,footprint.y));
+    light=mix(light,${mask==='bronze-office'?'.14':'.10'},distant);
+    vec3 tint=mix(${mask==='bronze-office'?'vec3(.88,.63,.37)':'vec3(.66,.63,.56)'},vec3(.83,.83,.74),smoothstep(.74,.94,suite));
+    float wall=1.-smoothstep(.35,.65,abs(normalize(cityNightNormal).y));
+    totalEmissiveRadiance+=cityNightFactor*wall*light*tint*.68;
+   }`);
+  return;
+ }
  let aperture:string,area=.58;
  if(mask==='hk-facade'){
   aperture='float nightTile=mod(floor(hkFacadeIndex+.1),16.);float nightPane=nightTile==12.?cityNightRectangle(nightCell,nightAA,.0234375,.9765625,.0390625,.9609375):cityNightRectangle(nightCell,nightAA,.1875,.8125,.25,.875);nightPane*=smoothstep(.010,.022,abs(nightCell.x-.5));if(nightTile!=12.)nightPane*=smoothstep(.006,.016,abs(nightCell.y-.5125));if(hkFacadeIndex>31.5)nightPane=cityNightRectangle(nightCell,nightAA,.046875,.953125,.171875,.9296875);nightPane*=1.-step(15.5,mod(hkFacadeIndex,32.));';area=.36;
@@ -95,7 +161,13 @@ function injectWindows(shader:T.WebGLProgramParametersWithUniforms,mask:Mask,fac
    float nightOccupied=max(nightOffice,step(.68181818,nightRoom));
    ${mask==='glass'?`nightOccupied=mix(mix(cityNightRegionOccupied(nightIndex),cityNightRegionOccupied(nightIndex+vec2(1.,0.)),nightBlend.x),mix(cityNightRegionOccupied(nightIndex+vec2(0.,1.)),cityNightRegionOccupied(nightIndex+vec2(1.,1.)),nightBlend.x),nightBlend.y);`:''}
    nightOccupied=mix(nightOccupied,.40,smoothstep(.5,1.6,max(nightFootprint.x,nightFootprint.y)));
-   totalEmissiveRadiance+=cityNightFactor*nightWall*nightPane*nightOccupied*(.65+nightRoom*.9)*nightTint;
+   vec3 windowLight=nightPane*nightOccupied*(.65+nightRoom*.9)*nightTint;
+   vec2 shoreAxis=cityNightWorld.xz-vec2(178.,-1346.);
+   float bearing=dot(shoreAxis,vec2(.995,-.0995))/max(1.,dot(shoreAxis,vec2(.0995,.995)));
+   if(bearing>.19&&bearing<.59&&cityNightWorld.z>100.&&cityNightWorld.z<850.){
+    windowLight=max(windowLight*.55,occupiedOffices(cityNightWorld,cityNightNormal,0.,false));
+   }
+   totalEmissiveRadiance+=cityNightFactor*nightWall*windowLight;
   }`);
 }
 
@@ -106,7 +178,7 @@ export function createNightLighting(city:T.Object3D){
  const replacements=new Map<T.Mesh,{original:T.Material|T.Material[];replacement:T.Material|T.Material[]}>();let disposed=false,meshes=0;
  function install(material:LitMaterial,mask:Mask){
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey,baseKey=key.call(material);
-  const installed:LitMaterial['onBeforeCompile']=function(this:LitMaterial,shader,renderer){compile.call(this,shader,renderer);injectWindows(shader,mask,factor);};
+  const installed:LitMaterial['onBeforeCompile']=function(this:LitMaterial,shader,renderer){compile.call(this,shader,renderer);injectWindows(shader,mask,factor,this.userData.officeRows);};
   hooks.set(material,{compile,key,installed,mask});material.onBeforeCompile=installed;material.customProgramCacheKey=()=>baseKey+'/city-night-windows-v3/'+mask;material.needsUpdate=true;
  }
  function refresh(root:T.Object3D=city){

@@ -2,6 +2,8 @@ import * as T from 'three';
 import {terrainHeight,type Building,type Environment} from './city-model';
 import {createRenderedRoadSurface,type RoadHeightLayer} from './road-surface';
 
+import type {createFlyoverClearance} from './flyover-clearance';
+
 type V=[number,number];
 type Polygon=V[];
 type Bounds={minX:number;maxX:number;minZ:number;maxZ:number};
@@ -11,10 +13,14 @@ type Mask={p:Polygon;bounds:Bounds};
 /** Only call addFront for bays that were actually placed, using their complete
  * frontage interval (including the narrow jamb joints), in map coordinates. */
 export type CommercialFront={buildingId:number;a:V;b:V;outward:V};
-export type CommercialPavingOptions={roadLayers?:readonly RoadHeightLayer[];ground?:(x:number,z:number)=>number};
+export type CommercialPavingOptions={flyoverClearance?:ReturnType<typeof createFlyoverClearance>;roadLayers?:readonly RoadHeightLayer[];ground?:(x:number,z:number)=>number};
 const CELL=32,TILE_METRES=.225,TEXTURE_METRES=TILE_METRES*8,EPS=1e-7;
 const bounds=(p:readonly V[]):Bounds=>({minX:Math.min(...p.map(q=>q[0])),maxX:Math.max(...p.map(q=>q[0])),minZ:Math.min(...p.map(q=>q[1])),maxZ:Math.max(...p.map(q=>q[1]))});
 const overlap=(a:Bounds,b:Bounds)=>a.minX<=b.maxX+EPS&&a.maxX+EPS>=b.minX&&a.minZ<=b.maxZ+EPS&&a.maxZ+EPS>=b.minZ;
+function projectedArea(p:ArrayLike<number>){
+ let sum=0;for(let i=0;i<p.length;i+=9)sum+=Math.abs((p[i+3]-p[i])*(p[i+8]-p[i+2])-(p[i+5]-p[i+2])*(p[i+6]-p[i]))*.5;
+ return sum;
+}
 function area(p:Polygon){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return s*.5;}
 function contains(x:number,z:number,p:readonly number[][]){let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;}
 function center(p:Polygon):V{return [p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];}
@@ -97,6 +103,13 @@ export function createCommercialPaving(environment:Environment,options:Commercia
      if(pieces.length){for(const p of pieces)emit(p);used.add({p:quad,bounds:box});frontAccepted=true;}
     }
    }if(frontAccepted)accepted++;
+  }
+  if(options.flyoverClearance)for(const [key,bin] of bins){
+   const positions=new Float32Array(bin.p),trimmed=options.flyoverClearance.cut(positions);
+   if(trimmed===positions)continue;
+   areaM2+=projectedArea(trimmed)-projectedArea(positions);triangles+=(trimmed.length-positions.length)/9;
+   if(!trimmed.length){bins.delete(key);continue;}
+   bin.p=Array.from(trimmed);bin.uv=[];for(let i=0;i<trimmed.length;i+=3)bin.uv.push(trimmed[i]/TEXTURE_METRES,trimmed[i+2]/TEXTURE_METRES);
   }
   const total=Array.from(bins.values()).reduce((n,b)=>n+b.p.length,0);surfacePositions=new Float32Array(total);let offset=0;
   for(const [key,bin]of bins){surfacePositions.set(bin.p,offset);offset+=bin.p.length;const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(bin.p,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(bin.uv,2));geometry.computeVertexNormals();geometry.computeBoundingSphere();const mesh=new T.Mesh(geometry,material);mesh.name='Commercial_paving_cell_'+key;mesh.castShadow=false;mesh.receiveShadow=true;mesh.userData.commercialPaving=true;root.add(mesh);const sphere=geometry.boundingSphere!;chunks.push({mesh,x:sphere.center.x,z:sphere.center.z,r:sphere.radius});}

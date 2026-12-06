@@ -84,12 +84,12 @@ if(b.kind==='hutchison')return photoModel(buildCKC2(),CKC2.yaw);
 if(b.kind==='hongkongclub')return photoModel(buildHongKongClub(b.h));
 if(b.kind==='henderson'){const model=buildHenderson();model.position.set(b.x,b.b,b.z);model.rotation.y=HENDERSON.yaw;return model;}
 if(b.kind==='fairmont'){const model=buildFairmont();model.position.set(b.x,b.b,b.z);return model;}
-if(b.kind?.startsWith('lippo-'))return photoModel(buildLippo(b.h),-.67);
+if(b.kind?.startsWith('lippo-'))return photoModel(buildLippo(b.h,b.b),-.67);
 if(b.kind==='ifc'){const model=buildIFC(defaults);model.position.set(b.x,5.8,b.z);return model;}
 if(b.kind==='oneifc'){const model=buildIFC({...defaults,height:b.h,width:45,depth:45,floors:39});model.position.set(b.x,b.b,b.z);return model;}
 const rect=b.rect||[[0,0],[45,0],[45,45],[0,45]];const w=Math.hypot(rect[1][0]-rect[0][0],rect[1][1]-rect[0][1]),d=Math.hypot(rect[2][0]-rect[1][0],rect[2][1]-rect[1][1]);
 if(b.kind==='boc'){const model=buildBOC();model.position.set(b.x,b.b,b.z);model.rotation.y=bocSiteYaw(rect);return model;}
-else if(b.kind==='wheel'){const model=buildObservationWheel();model.position.set(b.x,b.b,b.z);model.rotation.y=25*Math.PI/180;model.userData.orientation='25 degree yaw, photo estimate';return model;}
+else if(b.kind==='wheel'){const model=buildObservationWheel();model.position.set(b.x,b.b,b.z);model.rotation.y=-33*Math.PI/180;model.userData.orientation='Harbour-facing observation wheel';return model;}
 else if(b.kind==='ckc'){const model=buildCKC();model.position.set(b.x,b.b,b.z);model.rotation.y=-Math.atan2(rect[1][1]-rect[0][1],rect[1][0]-rect[0][0]);return model;}
 else if(b.kind==='hsbc'){const model=buildHSBC();model.position.set(b.x,b.b,b.z);model.rotation.y=-Math.atan2(rect[1][1]-rect[0][1],rect[1][0]-rect[0][0])+Math.PI/2;return model;}
 else if(b.kind==='hkcec'){const model=buildHKCEC();const angle=Math.atan2(rect[0][0]-rect[1][0],rect[0][1]-rect[1][1]);model.rotation.y=angle;model.position.set(b.x-60*Math.sin(angle),b.b,b.z-60*Math.cos(angle));return model;}

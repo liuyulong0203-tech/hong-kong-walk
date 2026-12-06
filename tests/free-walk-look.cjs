@@ -9,6 +9,15 @@ class Events{
 }
 global.window=new Events();global.document=new Events();document.hidden=false;document.activeElement=null;document.pointerLockElement=null;
 const canvas=new Events(),captured=new Set();canvas.setPointerCapture=id=>captured.add(id);canvas.hasPointerCapture=id=>captured.has(id);canvas.releasePointerCapture=id=>captured.delete(id);
+canvas.getBoundingClientRect=()=>({left:0,width:1920});
+let clock=0,frameId=0;
+const frames=new Map();
+global.performance={now:()=>clock};
+global.requestAnimationFrame=fn=>{frames.set(++frameId,fn);return frameId;};
+global.cancelAnimationFrame=id=>frames.delete(id);
+function tick(count){
+ for(let i=0;i<count;i++){clock+=1000/60;const current=[...frames.values()];frames.clear();current.forEach(fn=>fn(clock));}
+}
 const deltas=[];let active=true;const controls=require('../app/free-walk-look.ts').bindFreeWalkLook(canvas,()=>active,(dx,dy)=>deltas.push([dx,dy]));
 const move=(x,y=100,target=canvas)=>document.send('mousemove',{clientX:x,clientY:y,target,buttons:0});
 move(100);move(140,90);assert.deepEqual(deltas,[[40,-10]],'unpressed mouse movement starts looking without a click');
@@ -26,6 +35,31 @@ window.send('keydown',{code:'Escape'});before=deltas.length;move(100);move(120);
 window.send('blur');before=deltas.length;move(500);move(600);assert.equal(deltas.length,before);window.send('focus');move(1500);assert.equal(deltas.length,before,'refocusing cannot use a stale cursor position');move(1510);assert.deepEqual(deltas.at(-1),[10,0]);
 document.hidden=true;document.send('visibilitychange');before=deltas.length;move(800);assert.equal(deltas.length,before);document.hidden=false;document.send('visibilitychange');move(900);assert.equal(deltas.length,before);move(910);assert.deepEqual(deltas.at(-1),[10,0]);
 canvas.send('pointerdown',{pointerType:'touch',pointerId:7,button:0,clientX:100,clientY:200});assert(captured.has(7));canvas.send('pointerdown',{pointerType:'touch',pointerId:8,button:0,clientX:500,clientY:800});assert.deepEqual([...captured],[7],'a second finger cannot steal the current drag');canvas.send('pointermove',{pointerType:'touch',pointerId:7,clientX:130,clientY:210});assert.deepEqual(deltas.at(-1),[30,10]);before=deltas.length;move(50);assert.equal(deltas.length,before,'touch-generated compatibility mouse input never doubles rotation');canvas.send('pointerup',{pointerId:7});assert.equal(captured.size,0);move(140);assert.equal(deltas.length,before);move(150);assert.deepEqual(deltas.at(-1),[10,0]);
+// With one ordinary viewport width, the walking sensitivity at 1x only
+// covers 286 degrees. Keep the physical pointer stationary for two full turns.
+for(const direction of [-1,1]){
+ move(960);move(direction<0?0:1919);
+ const start=total();
+ tick(400);
+ assert((total()-start)*direction*.0026>4*Math.PI,'unlocked edge crosses two revolutions without more mouse events');
+ move(960);const stopped=total();tick(10);assert.equal(total(),stopped,'return to middle stops immediately');
+}
+move(0);window.send('keydown',{code:'Escape'});assert.equal(frames.size,0);controls.resume();
+canvas.send('pointerdown',{pointerType:'mouse',pointerId:1,button:0,clientX:200,clientY:90});
+for(const position of [250,300]){
+ canvas.send('pointermove',{pointerId:1,pointerType:'mouse',clientX:position,clientY:90});
+ move(position,90);assert.deepEqual(deltas.at(-1),[50,0],'compatibility mousemove preserves the drag origin');
+}
+canvas.send('pointermove',{pointerId:1,pointerType:'mouse',clientX:1,clientY:90});
+canvas.send('pointerup',{pointerId:1});assert.equal(frames.size,0);
+move(1919);document.pointerLockElement=canvas;document.send('pointerlockchange');
+assert.equal(frames.size,0,'native lock cancels edge drive');
+for(const direction of [1,-1]){
+ const start=total();
+ for(let i=0;i<100;i++)document.send('mousemove',{target:canvas,clientX:300,clientY:90,movementX:direction*55,movementY:0});
+ assert((total()-start)*direction*.0026>4*Math.PI,'native relative motion crosses two revolutions at a fixed screen coordinate');
+}
+document.exitPointerLock();controls.resume();
 // Reproduce a browser error event with an unresolved pointer-lock Promise.
 // Its later rejection must not clear a newer in-flight retry.
 const attempts=[];canvas.requestPointerLock=()=>{const job={};attempts.push(job);return {then(resolve){job.resolve=resolve;return {catch(reject){job.reject=reject;}};}};};

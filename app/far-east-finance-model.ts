@@ -16,6 +16,7 @@ export function buildFarEastFinance(input:Partial<FarEastFinanceParameters>={}){
  for(const n of Object.values(p))if(!Number.isFinite(n)||n<=0)throw Error('Invalid Far East Finance Centre dimensions');
  const root=new T.Group();root.name='Far_East_Finance_Centre_detailed';
  const glass=new T.MeshPhysicalMaterial({name:'Architectural_Glass_FarEast_Gold',color:0xd8bf85,metalness:.68,roughness:.15,clearcoat:.78,clearcoatRoughness:.085,envMapIntensity:1.22,side:T.DoubleSide});
+ glass.userData.officeWindowFinish='bronze';
  const lobbyGlass=new T.MeshPhysicalMaterial({name:'Architectural_Glass_FarEast_Storefront',color:0x4a5147,metalness:.4,roughness:.14,clearcoat:.6,envMapIntensity:1.1,side:T.DoubleSide});
  const gold=new T.MeshStandardMaterial({name:'FarEast_bronze_champagne_frames',color:0x9e8961,metalness:.73,roughness:.32});
  const dark=new T.MeshStandardMaterial({name:'FarEast_charcoal_mullions_and_belts',color:0x292a25,metalness:.48,roughness:.43});
@@ -30,9 +31,15 @@ export function buildFarEastFinance(input:Partial<FarEastFinanceParameters>={}){
   const list=bins.get(m)||[];list.push(g);bins.set(m,list);counts[name]=(counts[name]||0)+1;
  }
  function box(name:string,size:Vec,pos:Vec,m:T.Material,rot=0){add(new T.BoxGeometry(...size),m,name,pos,rot);}
- function side(name:string,a:Point,b:Point,y:number,h:number,thickness:number,m:T.Material,outset=0){
+ // Office UVs count real bays and storeys, including across the two gaps for plant floors.
+ function side(name:string,a:Point,b:Point,y:number,h:number,thickness:number,m:T.Material,outset=0,grid?:{bays:number;start:number;rows:number;face:number}){
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=dz/len,nz=-dx/len;
-  box(name,[len,h,thickness],[(a[0]+b[0])/2+nx*outset,y,(a[1]+b[1])/2+nz*outset],m,-Math.atan2(dz,dx));
+  const g=new T.BoxGeometry(len,h,thickness);
+  if(grid){
+   const pos=g.attributes.position,uv=g.attributes.uv;
+   for(let i=0;i<pos.count;i++)uv.setXY(i,grid.face*64+(pos.getX(i)/len+.5)*grid.bays,grid.start+(pos.getY(i)/h+.5)*grid.rows);
+  }
+  add(g,m,name,[(a[0]+b[0])/2+nx*outset,y,(a[1]+b[1])/2+nz*outset],-Math.atan2(dz,dx));
  }
  function slab(name:string,ring:Point[],y:number,m:T.Material){const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))),g=new T.ShapeGeometry(shape);g.rotateX(-Math.PI/2);add(g,m,name,[0,y,0]);}
  const hw=p.width/2,hd=p.depth/2,tower:Point[]=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]];
@@ -42,9 +49,12 @@ export function buildFarEastFinance(input:Partial<FarEastFinanceParameters>={}){
  for(let i=0;i<4;i++){
   const a=tower[i],b=tower[(i+1)%4],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=dz/len,nz=-dx/len;
   const cuts=[shaftBottom,...belts.flatMap(q=>[q.y-q.h/2,q.y+q.h/2]),roofY];
-  for(let j=0;j<cuts.length;j+=2)side('Continuous_gold_glass',a,b,(cuts[j]+cuts[j+1])/2,cuts[j+1]-cuts[j],.09,glass,-.045);
-  // True narrow mullions read correctly close up without modelling every glass pane.
   const bays=Math.round(len/1.37);
+  for(let j=0;j<cuts.length;j+=2){
+   const bottom=cuts[j],h=cuts[j+1]-bottom;
+   side('Continuous_gold_glass',a,b,bottom+h/2,h,.09,glass,-.045,{bays,start:(bottom-shaftBottom)/pitch,rows:h/pitch,face:i});
+  }
+  // True narrow mullions read correctly close up without modelling every glass pane.
   for(let j=0;j<=bays;j++){
    const t=j/bays,x=a[0]+dx*t,z=a[1]+dz*t;
    box('Fine_vertical_mullion',[.052,roofY-shaftBottom,.14],[x+nx*.055,(roofY+shaftBottom)/2,z+nz*.055],dark,-Math.atan2(dz,dx));
@@ -78,12 +88,12 @@ export function buildFarEastFinance(input:Partial<FarEastFinanceParameters>={}){
  const lower=5.45,top=p.podiumHeight;
  for(let i=0;i<podiumOutline.length;i++){
   const a=podiumOutline[i],b=podiumOutline[(i+1)%podiumOutline.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=dz/len,nz=-dx/len;
-  side('Podium_gold_upper_glass',a,b,(lower+top)/2,top-lower,.12,glass,-.08);
+  const bays=Math.max(1,Math.round(len/2.55));
+  side('Podium_gold_upper_glass',a,b,(lower+top)/2,top-lower,.12,glass,-.08,{bays,start:0,rows:2,face:i+4});
   side('Shopfront_dark_glass',a,b,(.5+lower)/2,lower-.5,.12,lobbyGlass,-.13);
   side('Shopfront_base',a,b,.25,.5,.16,stone,-.04);
   side('Podium_roof_coping',a,b,top-.04,.14,.22,silver);
   for(const y of [lower,lower+(top-lower)*.47])side('Podium_floor_transom',a,b,y,.12,.20,silver,.012);
-  const bays=Math.max(1,Math.round(len/2.55));
   for(let j=0;j<=bays;j++){
    const t=j/bays;
    box('Podium_tall_mullion',[.095,top-.42,.20],[a[0]+dx*t+nx*.03,(top+.42)/2,a[1]+dz*t+nz*.03],silver,-Math.atan2(dz,dx));

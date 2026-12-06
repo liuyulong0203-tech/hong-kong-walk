@@ -17,7 +17,7 @@ export function GameHud({world,tutorialHints=true}:{world:World;tutorialHints?:b
  return <><ToyHud world={world} tutorialHints={tutorialHints}/><section className="game-hud" aria-label="角色状态">
   <div className="hud-readouts">
    <time className="hud-time" aria-label={'时间 '+state.time}>{state.time}</time>
-   <div className="hud-money" aria-label={'金钱 '+state.money}>${String(state.money).padStart(8,'0')}</div>
+   <div className="hud-money" aria-label={'金钱 '+state.money}>{state.money<0?'-':''}${String(Math.abs(state.money)).padStart(8,'0')}</div>
    <div className="hud-vitals"><span className="hud-armour" aria-label={'护甲 '+state.armour}><svg viewBox="0 0 25 29" aria-hidden="true"><path d="M3 3 8 5 12.5 2 17 5 22 3v11c0 6-5 10-9.5 13C8 24 3 20 3 14Z"/></svg>{String(state.armour).padStart(3,'0')}</span><span className="hud-health" aria-label={'生命值 '+state.health}><svg viewBox="0 0 30 29" aria-hidden="true"><path d="M15 27C8 21 2 15 2 8 2 1 11 0 15 6c4-6 13-5 13 2 0 7-6 13-13 19Z"/></svg>{String(state.health).padStart(3,'0')}</span></div>
    <div className="hud-danger" aria-label={'通缉等级 '+state.danger+' / 6'}>{Array.from({length:6},(_,i)=><span key={i} className={i<state.danger?'active':''}><Badge/></span>)}</div>
   </div>

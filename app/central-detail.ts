@@ -2,6 +2,7 @@ import {bocSpiralStair} from './boc-spiral-stair';
 import {findVaultRail,isVaultRail,type VaultPoint,type VaultTarget} from './player-vault';
 import {bocForkGuardClip} from './bridge-boundaries';
 import {inCentralBusiness} from './central-activity';
+import {createFlyoverWalls} from './flyover-wall-contact';
 import {bridgeLayout,triangleHeight,type Point} from './bridge-layout';
 import * as T from 'three';
 import {clipMurrayStairGuard} from './chater-murray';
@@ -339,6 +340,7 @@ if(Math.hypot(x-296.583,z-657.277)<8)continue;if(!inCentral(x,z))continue;const 
  function floorTriangle(a:P,b:P,c:P,kind:Bridge['kind'],rampCeiling=false){const item={a,b,c,kind};cellsFor([a,b,c],0,key=>{floorCells.set(key,[...(floorCells.get(key)||[]),item]);if(rampCeiling)rampCeilingCells.set(key,[...(rampCeilingCells.get(key)||[]),item]);});}
  let stairGuardClip=(a:P,b:P):[P,P][]=>[[a,b]];
  let hendersonGuardClip=(a:P,b:P):[P,P][]=>[[a,b]];
+ const flyoverWalls=createFlyoverWalls();
  let flyoverGuardClip=(a:P,b:P):[P,P][]=>[[a,b]];
  function guard(start:P,end:P,foot:boolean,picket=false,collisionOnly=false){
   let spans:[P,P][]=picket?stairGuardClip(start,end):foot?[[start,end]]:flyoverGuardClip(start,end);
@@ -361,6 +363,7 @@ if(Math.hypot(x-296.583,z-657.277)<8)continue;if(!inCentral(x,z))continue;const 
   }
   for(const [a,b] of spans){
   const lift=(p:P,y:number):P=>[p[0],p[1]+y,p[2]];
+  if(!foot)flyoverWalls.add(a,b);
   const item={a,b,height:foot?(picket?1.1:1.3):.92};cellsFor([a,b],.5,key=>guardCells.set(key,[...(guardCells.get(key)||[]),item]));
   // Two thin strips sit on both exposed faces of the fascia, just below the
   // deck. Existing perimeter clipping also trims lights at ramp junctions.
@@ -442,7 +445,7 @@ if(Math.hypot(x-296.583,z-657.277)<8)continue;if(!inCentral(x,z))continue;const 
    const count=bridge.source.referenceStair?1:Math.max(1,Math.ceil(length/4)),at=(p:number[],off:number,dy=0):P=>{const t=na&&nb?T.MathUtils.clamp(((p[0]-a[0])*dx+(p[2]-a[2])*dz)/(length*length),0,1):0,vx=na&&nb?T.MathUtils.lerp(na[0],nb[0],t):nx,vz=na&&nb?T.MathUtils.lerp(na[1],nb[1],t):nz;return[p[0]+vx*off,p[1]+dy+T.MathUtils.lerp(na[2],nb[2],t)*off,p[2]+vz*off];};
    for(let j=0;j<count;j++){const aa=a.map((v,k)=>T.MathUtils.lerp(v,b[k],j/count)) as P,bb=a.map((v,k)=>T.MathUtils.lerp(v,b[k],(j+1)/count)) as P,mx=(aa[0]+bb[0])/2,mz=(aa[2]+bb[2])/2;
     const spaced=(interval:number)=>Math.floor((station+j/count*fullLength)/interval)!==Math.floor((station+(j+1)/count*fullLength)/interval);
-    const corners=[at(aa,-w),at(aa,w),at(bb,w),at(bb,-w)];floorTriangle(corners[0],corners[1],corners[3],bridge.kind,Boolean(bridge.source.gardenRoadExtended||bridge.source.bocLippoRefined||bridge.source.hendersonCivicClearance));floorTriangle(corners[1],corners[2],corners[3],bridge.kind,Boolean(bridge.source.gardenRoadExtended||bridge.source.bocLippoRefined||bridge.source.hendersonCivicClearance));
+    const corners=[at(aa,-w),at(aa,w),at(bb,w),at(bb,-w)];floorTriangle(corners[0],corners[1],corners[3],bridge.kind,Boolean(bridge.source.fenwickGraded||bridge.source.gardenRoadExtended||bridge.source.bocLippoRefined||bridge.source.hendersonCivicClearance));floorTriangle(corners[1],corners[2],corners[3],bridge.kind,Boolean(bridge.source.fenwickGraded||bridge.source.gardenRoadExtended||bridge.source.bocLippoRefined||bridge.source.hendersonCivicClearance));
     const item={bridge,a:aa,b:bb};bridgeSegments.push(item);cellsFor(corners,0,key=>bridgeCells.set(key,[...(bridgeCells.get(key)||[]),item]));
     if(!steps)face(...corners as [P,P,P,P],foot?bridgeDeck:bridgeRoad);
     else{const n=Number(bridge.source.stepCount)||Math.max(1,Math.ceil(Math.abs(bb[1]-aa[1])/.16));for(let k=0;k<n;k++){const p0=aa.map((v,i)=>T.MathUtils.lerp(v,bb[i],k/n)) as P,p1=aa.map((v,i)=>T.MathUtils.lerp(v,bb[i],(k+1)/n)) as P,lo=Math.min(p0[1],p1[1]),hi=Math.max(p0[1],p1[1]);const low=p0[1]<p1[1]?p0:p1;face(at(p0,-w,hi-p0[1]),at(p0,w,hi-p0[1]),at(p1,w,hi-p1[1]),at(p1,-w,hi-p1[1]),bridgeDeck);if(hi-lo>.001)face(at(low,-w,lo-low[1]),at(low,w,lo-low[1]),at(low,w,hi-low[1]),at(low,-w,hi-low[1]),bridgeDeck);}}
@@ -557,7 +560,7 @@ if(Math.hypot(x-296.583,z-657.277)<8)continue;if(!inCentral(x,z))continue;const 
   commercialPaving.finish();
   furniture();bridgeStructure();indexBridgeSupports();flush();
   if(!pedestrianRailings&&pavingOptions.roadLayers&&pavingOptions.junctions){
-   railingLayout=planPedestrianRailings({environment:e,layers:pavingOptions.roadLayers,street,junctions:pavingOptions.junctions,ground,blocked:(x,y,z)=>blocked(x,z,y),approaches:data.bridges.filter(b=>b.kind==='footbridge')});
+   railingLayout=planPedestrianRailings({environment:e,layers:pavingOptions.roadLayers,street,junctions:pavingOptions.junctions,ground,blocked:(x,y,z)=>blocked(x,z,y)||Boolean(pavingOptions.flyoverClearance?.overlaps(x,y-.54,z,.1,1.08)),approaches:data.bridges.filter(b=>b.kind==='footbridge')});
    pedestrianRailings=createPedestrianRailings(railingLayout.placements,reflection);root.add(pedestrianRailings.root);
    // Use the same placed sections for collision and the existing vault action.
    // Openings remain open in both geometry and gameplay.
@@ -580,5 +583,5 @@ if(Math.hypot(x-296.583,z-657.277)<8)continue;if(!inCentral(x,z))continue;const 
  }
  function setExporting(value:boolean){exporting=value;update(lastView,true);}
  function refreshBuildingBounds(meshes:T.Mesh[]){const changed=new Set(meshes);for(const cell of cells){if(!cell.root.children.some(o=>changed.has(o as T.Mesh)))continue;const box=new T.Box3();for(const o of cell.root.children)if(o instanceof T.Mesh){o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox!);}box.getBoundingSphere(cell.sphere);cell.x=cell.sphere.center.x;cell.z=cell.sphere.center.z;}}
- return {root,commercialPaving,ingest,addBuildings,styleFootprint,facadeMaterial:facadeAssets.facadeMaterial,finish,update,updateNight,setExporting,refreshBuildingBounds,lampPlacements:lampPlacements as readonly StreetLampPlacement[],ground:(x:number,z:number,y:number)=>bridgeHeight(x,z,y)??commercialPaving.height(x,z,y)??ground(x,z)+.15,canWalk,vaultTarget,transportHeight,drivableHeight,vehicleHeadroomClear,allBridgeHeadroomClear,stats:()=>({...counts,commercialPaving:commercialPaving.stats(),pedestrianRailings:{...railingLayout?.stats,...pedestrianRailings?.stats()},radius:3000,chunks:chunks.length,facadeTypes:HK_FACADE_CATALOG.length,facadeCatalog:HK_FACADE_CATALOG.map(f=>f.name),facadeAtlasCount:1,facadeMaterials:2,shopTypes:shopKinds.size,shopCatalog:HK_SHOP_CATALOG.map(s=>s.name),shopSamples,nightFactor,bridgeLighting:{colour:'warm-white',temperature:3000,lights:0,extraPasses:0}}),viewpoint(id:string){const p=viewpoints[id];return p?{position:new T.Vector3(...p.p),target:new T.Vector3(...p.target)}:undefined;},dispose(){pedestrianRailings?.dispose();commercialPaving.dispose();facadeAssets.dispose();shopsAtlas.dispose();textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());}};
+ return {root,flyoverSlide:flyoverWalls.slide,commercialPaving,ingest,addBuildings,styleFootprint,facadeMaterial:facadeAssets.facadeMaterial,finish,update,updateNight,setExporting,refreshBuildingBounds,lampPlacements:lampPlacements as readonly StreetLampPlacement[],ground:(x:number,z:number,y:number)=>bridgeHeight(x,z,y)??commercialPaving.height(x,z,y)??ground(x,z)+.15,canWalk,vaultTarget,transportHeight,drivableHeight,vehicleHeadroomClear,allBridgeHeadroomClear,stats:()=>({...counts,commercialPaving:commercialPaving.stats(),pedestrianRailings:{...railingLayout?.stats,...pedestrianRailings?.stats()},radius:3000,chunks:chunks.length,facadeTypes:HK_FACADE_CATALOG.length,facadeCatalog:HK_FACADE_CATALOG.map(f=>f.name),facadeAtlasCount:1,facadeMaterials:2,shopTypes:shopKinds.size,shopCatalog:HK_SHOP_CATALOG.map(s=>s.name),shopSamples,nightFactor,bridgeLighting:{colour:'warm-white',temperature:3000,lights:0,extraPasses:0}}),viewpoint(id:string){const p=viewpoints[id];return p?{position:new T.Vector3(...p.p),target:new T.Vector3(...p.target)}:undefined;},dispose(){pedestrianRailings?.dispose();commercialPaving.dispose();facadeAssets.dispose();shopsAtlas.dispose();textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());}};
 }

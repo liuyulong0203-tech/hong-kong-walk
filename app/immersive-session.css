@@ -1,10 +1,19 @@
 /* Fullscreen uses documentElement so all game dialogs remain in its subtree. */
 html:fullscreen,html:fullscreen body{width:100%;height:100%;overflow:hidden}
 html:fullscreen .game-shell{width:100vw;height:100dvh;min-height:0}
-.game-shell.immersive-playing,.game-shell.immersive-playing *{cursor:none!important}
-.game-shell.map-open,.game-shell.map-open *,.game-shell .immersive-capture-prompt,.game-shell .immersive-capture-prompt *,.game-shell:has(.toy-controls),.game-shell:has(.toy-controls) *,.game-shell:has(.instant-album),.game-shell:has(.instant-album) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='28'%3E%3Cpath d='M2 1v22l6-6 5 10 4-2-5-10h9Z' fill='%23000' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") 2 1,default!important}
+/* The fallback camera is playable even when the host denies pointer lock. */
+.game-shell.gameplay-active,.game-shell.gameplay-active *{cursor:none!important}
+.game-shell.map-open,.game-shell.map-open *,.game-shell:has(.instant-album),.game-shell:has(.instant-album) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='28'%3E%3Cpath d='M2 1v22l6-6 5 10 4-2-5-10h9Z' fill='%23000' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") 2 1,default!important}
 .immersive-capture-prompt{position:absolute;z-index:38;left:50%;top:22px;transform:translateX(-50%);padding:13px 22px;border:1px solid #ffffff60;border-radius:9px;background:#10242ce8;box-shadow:0 5px 24px #0004;color:#f5fff9;font:600 15px/1.4 Arial,'Microsoft YaHei',sans-serif;text-align:center;max-width:80vw}
 .immersive-capture-prompt small{display:block;margin-top:5px;font-size:12px;font-weight:400;color:#b9d4ce}
 .immersive-capture-prompt:focus-visible{outline:2px solid #9dffe2;outline-offset:4px}
 .immersive-notice{position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:38;padding:10px 15px;border-radius:6px;background:#10242ce8;color:#f5fff9;font-size:13px;pointer-events:none;max-width:80vw;text-align:center}
 .top-actions .immersive-resume{background:#91e8ce;color:#153b34;font-weight:700}
+
+.film-tour-toggle{position:absolute;z-index:81;top:16px;right:18px;border:1px solid #ffffff65;color:white;background:#10242dea;border-radius:7px;padding:9px 15px;cursor:pointer}
+
+.immersive-notice .standalone-play{pointer-events:auto;color:inherit;margin-left:.65em;text-decoration:underline;cursor:pointer}
+
+.canvas.arrest-scene canvas{filter:grayscale(1)}
+.canvas.arrest-scene::after{content:"被捕 · 12 小时后";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:white;font:600 clamp(22px,4vw,52px)/1.3 sans-serif;letter-spacing:.14em;text-shadow:0 2px 12px black;animation:arrest-transition 3.5s both}
+@keyframes arrest-transition{0%,18%{background:#080808c9;opacity:1}65%{background:#08080838;opacity:1}100%{background:transparent;opacity:0}}

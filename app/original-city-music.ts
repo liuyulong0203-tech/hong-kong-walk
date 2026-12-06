@@ -1,16 +1,31 @@
+import {PROMENADE,schedulePromenade} from './promenade-score';
 /** An original, hand-composed instrumental. No external recordings or samples. */
 export const ORIGINAL_CITY_MUSIC={title:'维港夜行',bpm:90,bars:16,duration:128/3} as const;
-const SAMPLE_RATE=22050,BEAT=60/ORIGINAL_CITY_MUSIC.bpm,LOOP_FRAMES=Math.round(ORIGINAL_CITY_MUSIC.duration*SAMPLE_RATE);
-let renderedMusic:Promise<AudioBuffer>|undefined;
+const SAMPLE_RATE=22050;
+export type OriginalTrack='promenade'|'night';
+const renders=new Map<OriginalTrack,Promise<AudioBuffer>>();
 
-/** Offline only: the caller decides whether and when the resulting loop plays. */
-export function renderOriginalCityMusic():Promise<AudioBuffer>{
- if(renderedMusic)return renderedMusic;
- renderedMusic=render().catch(error=>{renderedMusic=undefined;throw error;});
- return renderedMusic;
+export function renderOriginalCityMusic(track:OriginalTrack='night',playbackContext?:AudioContext):Promise<AudioBuffer>{
+ const cached=renders.get(track);
+ if(cached)return cached;
+ // The new score is bundled pre-rendered so the city and its instruments do
+ // not compete for CPU during the first interactive frames.
+ const prepare=async()=>{
+  if(track==='promenade'&&playbackContext){
+   const response=await fetch(new URL('music/central-promenade.flac',document.baseURI));
+   if(!response.ok)throw new Error('原创音乐文件加载失败');
+   return playbackContext.decodeAudioData(await response.arrayBuffer());
+  }
+  return render(track);
+ };
+ const result=Promise.resolve().then(prepare).catch(error=>{renders.delete(track);throw error;});
+ renders.set(track,result);
+ return result;
 }
 
-async function render(){
+async function render(track:OriginalTrack){
+ const score=track==='promenade'?PROMENADE:ORIGINAL_CITY_MUSIC;
+ const BEAT=60/score.bpm,duration=score.bars*4*BEAT,LOOP_FRAMES=Math.round(duration*SAMPLE_RATE);
  const Offline=globalThis.OfflineAudioContext||(globalThis as unknown as {webkitOfflineAudioContext?:typeof OfflineAudioContext}).webkitOfflineAudioContext;
  if(!Offline)throw new Error('当前浏览器不支持原创音乐离线合成');
  // Render two identical phrases; keep the second, including the preceding
@@ -77,7 +92,19 @@ async function render(){
   [57,64,.75,.065],[58,67,.5,.065],[59,69,1.25,.07],[61.5,64,2,.06],
  ];
  for(let cycle=0;cycle<2;cycle++){
-  const offset=cycle*ORIGINAL_CITY_MUSIC.duration;
+  const offset=cycle*duration;
+  if(track==='promenade'){
+   schedulePromenade(offset,{
+    keys:(t,n,d,v)=>piano(t,n,d,v,keys),
+    mallet:(t,n,d,v)=>{
+     piano(t,n,d+.09,v,melody);
+     // A short high partial gives the wooden attack its bell-like colour.
+     piano(t,n+24,.21,v*.17,melody);
+    },
+    bass:lowNote,kick,brush,
+   });
+   continue;
+  }
   harmony.forEach((chord,index)=>{
    const start=offset+index*8*BEAT;softPad(start,chord.notes,8*BEAT);
    for(const beat of [0,3.5,5.5])chord.notes.forEach((note,i)=>piano(start+beat*BEAT+i*.009,note,1.75*BEAT,(beat===0?.046:.034)*(i===chord.notes.length-1?.85:1),keys));

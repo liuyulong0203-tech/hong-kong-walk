@@ -10,7 +10,7 @@ const p=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
 // Murray Road is +Z, Queensway is -X; use the same plan axes as the tower outline.
 export const HENDERSON_COLUMNS=[[94,208],[326,131],[638,131],[878,208],[85,569],[870,569]].map(([x,y])=>({x:(x-484.5)*46/881,z:(400-y)*38.3/720}));
 // Extend the piers into the terrain without moving their upper shoulders.
-export const HENDERSON_COLUMN_BASE=-4,HENDERSON_COLUMN_TOP=20.2;
+export const HENDERSON_COLUMN_BASE=-4,HENDERSON_COLUMN_TOP=16.165;
 const pointIn=(x:number,z:number,r:T.Vector3[])=>{let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)hit=!hit;}return hit;};
 /** Keep the third-floor slab behind the actual glass return, not outside it as a broad white rim. */
 export function hendersonLobbyFloorOutline(outline:T.Vector3[]){return outline.map(q=>{const p=q.clone().multiplyScalar(Math.min(.80,hendersonFacadeBottomScale(q)));return p.multiplyScalar((p.length()-.10)/p.length());});}
@@ -40,7 +40,7 @@ export function buildHendersonPodium(plan:(u:number)=>T.Vector3){
  const root=new T.Group();root.name='Henderson_sheltered_pedestrian_layer_and_lobby';
  const silver=new T.MeshPhysicalMaterial({name:'Henderson_Podium_satin_metal',color:0xaeb4b5,metalness:.85,roughness:.26,side:T.DoubleSide});
  const mirror=new T.MeshPhysicalMaterial({name:'Henderson_Podium_mirror_panels',color:0xa4b1b7,metalness:1,roughness:.075,clearcoat:1,side:T.DoubleSide});
- const pier=new T.MeshPhysicalMaterial({name:'Henderson_Podium_light_grey_matte_aluminium_piers',color:0xb2b7b8,metalness:.68,roughness:.48,clearcoat:0});
+ const pier=new T.MeshPhysicalMaterial({name:'Henderson_Podium_light_grey_matte_aluminium_piers',color:0x42474c,metalness:.68,roughness:.48,clearcoat:0});
  const gold=new T.MeshPhysicalMaterial({name:'Henderson_Podium_champagne_curved_walls',color:0xb8a16b,emissive:0x9e7e49,emissiveIntensity:.26,metalness:.74,roughness:.3,clearcoat:.3,side:T.DoubleSide});
  const cream=new T.MeshStandardMaterial({name:'Henderson_Podium_warm_stone',color:0xbfb9aa,roughness:.32,metalness:.08,side:T.DoubleSide});
  const white=new T.MeshStandardMaterial({name:'Henderson_Podium_ivory_soffit',color:0xcac7bf,roughness:.6,side:T.DoubleSide});
@@ -62,8 +62,8 @@ export function buildHendersonPodium(plan:(u:number)=>T.Vector3){
  const lowerCore=buildHendersonLowerCore();root.add(...[...lowerCore.children]);
  // Place structural centres from the marked plan, rather than spacing columns around the perimeter.
  for(const a of HENDERSON_COLUMNS){let u=0,best=Infinity;for(let i=0;i<1800;i++){const q=plan(i/1800),d=(q.x-a.x)**2+(q.z-a.z)**2;if(d<best){best=d;u=i/1800;}}const tangent=plan(u+.001).sub(plan(u)),yaw=Math.atan2(tangent.x,tangent.z),column=box(a.x,(HENDERSON_COLUMN_BASE+HENDERSON_COLUMN_TOP)/2,a.z,1.95,HENDERSON_COLUMN_TOP-HENDERSON_COLUMN_BASE,2.5,pier,'Henderson_plan_aligned_aluminium_column',.62);column.rotation.y=yaw;
-  for(const y of [4.5,9,13.5,18]){const joint=box(a.x,y,a.z,1.97,.035,2.52,dark,'Henderson_pier_panel_joint',.016);joint.rotation.y=yaw;}
-  const q=p(a.x*.965,21.3,a.z*.965);tube([p(a.x,18.5,a.z),p(a.x,20.1,a.z),q],.82,pier,'Henderson_curved_pier_shoulder');
+  for(const y of [4.5,9,13.5]){const joint=box(a.x,y,a.z,1.97,.035,2.52,dark,'Henderson_pier_panel_joint',.016);joint.rotation.y=yaw;}
+
  }
  // Layered champagne-metal portals turn continuously from wall to ceiling.
  const portal=(x:number,z:number,w:number,h:number)=>new T.CatmullRomCurve3([p(x,14,z-w),p(x,14+h-1.2,z-w),p(x,14+h-.28,z-w+.55),p(x,14+h,z),p(x,14+h-.28,z+w-.55),p(x,14+h-1.2,z+w),p(x,14,z+w)]).getPoints(64);

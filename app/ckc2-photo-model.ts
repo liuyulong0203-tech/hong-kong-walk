@@ -13,12 +13,16 @@ function escalatorStep(z:number){return Math.min(CKC2_ENTRY.steps-1,Math.max(0,M
 export function buildCKC2(){
  const g=new PhotoGeometry(),E=CKC2_ENTRY,metal=material('stainless_vertical_fins',0xaebabe,.82,.28),dark=material('fine_dark_transoms',0x35444a,.45,.4),stone=material('entrance_pale_stone',0xd7d9d5,.04,.74),ceiling=material('perforated_canopy',0xd1d5d4,.55,.44),floor=material('lobby_floor',0xc9ceca,.08,.52),inner=material('recessed_podium_metal',0x566269,.5,.5);
  const towerGlass=material('tower_low_e_glass',0x668591,.52,.22),clear=new T.MeshPhysicalMaterial({name:'CKC2_crystal_cube_clear_glass',color:0xbddee6,metalness:.02,roughness:.07,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide}),finGlass=new T.MeshPhysicalMaterial({name:'CKC2_structural_glass_fins',color:0xb6d5df,roughness:.12,transparent:true,opacity:.27,depthWrite:false,side:T.DoubleSide});
+ towerGlass.userData.architecturalPaneGrid=true;
+ towerGlass.userData.officeWindowFinish='floor-bands';
  const warm=new T.MeshStandardMaterial({name:'CKC2_canopy_linear_lights',color:0xffefcb,emissive:0xffe6b0,emissiveIntensity:1.6,roughness:.5}),black=material('escalator_tread',0x414b4b,.4,.55),yellow=material('tread_edge',0xbcae78,.5,.4);
  const putBox=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>g.box(x,y,z,w,h,d,m);
  function beam(a:Point,b:Point,w:number,d:number,m:T.Material){const av=new T.Vector3(...a),bv=new T.Vector3(...b),v=bv.clone().sub(av),geo=new T.BoxGeometry(w,v.length(),d),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());geo.applyQuaternion(q);geo.translate(...av.add(bv).multiplyScalar(.5).toArray() as Point);g.put(geo,m);}
  function facade(a:number[],b:number[],bottom:number,top:number,pitch:number,glazing:T.Material){const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),nx=dz/length,nz=-dx/length,at=(u:number,y:number,offset=0):Point=>[a[0]+dx*u/length+nx*offset,y,a[1]+dz*u/length+nz*offset];
-  g.quad(at(0,bottom),at(length,bottom),at(length,top),at(0,top),glazing);
   const cols=Math.max(1,Math.round(length/2.7)),rows=Math.max(1,Math.round((top-bottom)/pitch));
+  // Map one vertical UV unit to one built storey, including the shorter podium floors.
+  g.quad(at(0,bottom),at(length,bottom),at(length,top),at(0,top),glazing,[[0,0],[cols,0],[cols,rows],[0,rows]]);
+
   for(let i=0;i<=cols;i++){const u=i*length/cols;beam(at(u,bottom,.15),at(u,top,.15),.105,.36,metal);if(i<cols)beam(at(u+length/cols/2,bottom,.035),at(u+length/cols/2,top,.035),.035,.06,dark);}
   for(let j=0;j<=rows;j++){const y=bottom+j*(top-bottom)/rows;beam(at(0,y,.055),at(length,y,.055),.095,.12,metal);if(j<rows)beam(at(0,y+1.12,.015),at(length,y+1.12,.015),.04,.055,dark);}
  }

@@ -4,7 +4,7 @@ import {createHKPoliceCarAssets} from './police-car-model';
 
 export type PoliceRoad={p:number[][];oneWay?:boolean;width?:number};
 export type PoliceTarget={position:T.Vector3;driving:boolean;speed:number};
-export type PoliceOptions={roads:PoliceRoad[];getTarget:()=>PoliceTarget|null;wanted:()=>number;enabled:()=>boolean;ground:(x:number,z:number,referenceY?:number)=>number|null;clear:(from:T.Vector3,to:T.Vector3)=>boolean;damage:(amount:number)=>void;forceExit:()=>void;arrest:()=>void;officerKilled:()=>void};
+export type PoliceOptions={roads:PoliceRoad[];walks?:{p:number[][]}[];getTarget:()=>PoliceTarget|null;wanted:()=>number;enabled:()=>boolean;ground:(x:number,z:number,referenceY?:number)=>number|null;clear:(from:T.Vector3,to:T.Vector3)=>boolean;damage:(amount:number)=>void;forceExit:()=>void;arrest:()=>void;officerKilled:()=>void};
 export const POLICE_RENDER_DISTANCE=50;
 type Node={id:number;p:T.Vector3;edges:{to:number;cost:number}[]};
 type Officer={id:number;root:T.Group;arms:T.Group[];legs:T.Group[];gun:T.Mesh;flash:T.Mesh;flashUntil:number;health:number;deployed:boolean;deadAt?:number;shotAt?:number;nextShot:number;arrestTime:number;phase:number};
@@ -31,7 +31,12 @@ export function createPolicePlay(o:PoliceOptions){
   const {root:g,red:r,blue:b}=carAssets.create(index);root.add(g);g.visible=false;
   return {root:g,red:r,blue:b,active:false,officers:[makeOfficer(-10001-index*2),makeOfficer(-10002-index*2)],node:0,home:0,route:[],cursor:0,replanAt:0,exitAt:0,retreat:false,parked:false};
  }
- const cars=[makeCar(0),makeCar(1)],officers=cars.flatMap(c=>c.officers);
+ const cars=[makeCar(0),makeCar(1)];
+ const beats=(o.walks??[]).filter(w=>w.p.length>=3);
+ const patrols=beats.length?[-11001,-11002].map(id=>({
+  officer:makeOfficer(id),path:[] as number[][],index:0,step:1,nextPlacement:0,blockedTime:0,
+ })):[];
+ const officers=[...cars.flatMap(c=>c.officers),...patrols.map(p=>p.officer)];
  // Build once from surveyed 3-D road vertices. Height remains part of the key,
  // so a flyover cannot connect to the street underneath it.
  const nodes:Node[]=[],nodeKeys=new Map<string,number>(),cells=new Map<string,number[]>();
@@ -77,6 +82,73 @@ export function createPolicePlay(o:PoliceOptions){
   direction.copy(target).sub(officer.root.position);direction.y=0;const length=direction.length();if(length<.01)return;direction.multiplyScalar(1/length);to.copy(officer.root.position).addScaledVector(direction,Math.min(length,speed*dt));surface(to);from.copy(officer.root.position).y+=.9;const destination=to.clone();destination.y+=.9;
   if(Math.abs(to.y-officer.root.position.y)<.65&&o.clear(from,destination)){officer.root.position.copy(to);officer.phase+=dt*speed*4;}officer.root.rotation.y=Math.atan2(direction.x,direction.z);officer.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(officer.phase)*(i?1:-1)*.45);
  }
+ function witnessesAssault(position:T.Vector3){
+  if(!o.enabled())return false;
+  return officers.some(({deployed,health,root:g})=>{
+   if(!deployed||health<=0)return false;
+   const dx=position.x-g.position.x,dz=position.z-g.position.z,distance=Math.hypot(dx,dz);
+   if(distance>32||Math.abs(position.y-g.position.y)>3)return false;
+   if(distance>3 && dx*Math.sin(g.rotation.y)+dz*Math.cos(g.rotation.y)<distance*.22)return false;
+   from.copy(g.position).y+=1.55;to.copy(position).y+=1.1;
+   return o.clear(from,to);
+  });
+ }
+ function placePatrol(p:typeof patrols[number],position:T.Vector3){
+  // Select a surveyed sidewalk in the player's neighbourhood; never relocate
+  // an officer who is still within sight.
+  let best=Infinity;
+  for(const {p:path} of beats){
+   if(patrols.some(other=>other!==p&&other.officer.deployed&&other.path===path))continue;
+   for(let i=0;i<path.length-1;i+=3){
+    const [x,y,z]=path[i],d=Math.hypot(x-position.x,z-position.z);
+    if(d<17||d>70||Math.abs(y-position.y)>4)continue;
+    const score=Math.abs(d-(p===patrols[0]?24:39));
+    if(score>=best)continue;
+    from.set(x,y+.8,z);to.copy(from);to.y+=.7;
+    if(!o.clear(from,to))continue;
+    best=score;p.path=path;p.index=i+1;p.step=1;
+   }
+  }
+  if(!Number.isFinite(best))return;
+  const f=p.officer;f.root.position.fromArray(p.path[p.index-1]);surface(f.root.position);
+  f.root.rotation.set(0,Math.atan2(p.path[p.index][0]-f.root.position.x,p.path[p.index][2]-f.root.position.z),0);
+  p.blockedTime=0;f.deployed=true;f.health=100;f.deadAt=undefined;f.arrestTime=0;
+ }
+ function tryArrest(f:Officer,target:PoliceTarget,dt:number){
+  from.copy(f.root.position).y+=1.3;to.copy(target.position).y+=1.05;
+  if(target.driving||f.root.position.distanceTo(target.position)>=1.55||!o.clear(from,to)){f.arrestTime=0;return;}
+  f.arrestTime+=dt;
+  if(f.arrestTime>=1.1&&!arrested){arrested=true;arrests++;o.arrest();}
+ }
+ const waypoint=new T.Vector3();
+ function updatePatrols(target:PoliceTarget,wanted:number,dt:number){
+  for(const p of patrols){
+   if(arrested)return;
+   const f=p.officer;
+   if(f.deployed&&f.root.position.distanceToSquared(target.position)>120**2)f.deployed=false;
+   if(!f.deployed){
+    if(time<p.nextPlacement)continue;
+    p.nextPlacement=time+3;placePatrol(p,target.position);
+   }
+   if(!f.deployed)continue;
+   if(f.health<=0){f.root.rotation.x=-Math.PI/2;continue;}
+   if(wanted){
+    if(f.root.position.distanceToSquared(target.position)>1.25**2)moveOfficer(f,target.position,dt,4.4);
+    tryArrest(f,target,dt);
+   }else{
+    f.arrestTime=0;waypoint.fromArray(p.path[p.index]);
+    if(Math.hypot(waypoint.x-f.root.position.x,waypoint.z-f.root.position.z)<.45){
+     if(p.index+p.step<0||p.index+p.step>=p.path.length)p.step=-p.step;
+     p.index+=p.step;waypoint.fromArray(p.path[p.index]);
+    }
+    const x=f.root.position.x,z=f.root.position.z;
+    moveOfficer(f,waypoint,dt,1.35);
+    p.blockedTime=f.root.position.x===x&&f.root.position.z===z?p.blockedTime+dt:0;
+    if(p.blockedTime>1){p.step=-p.step;p.index=Math.max(0,Math.min(p.path.length-1,p.index+p.step));p.blockedTime=0;}
+   }
+   f.arms.forEach((arm,i)=>arm.rotation.x=Math.sin(f.phase)*(i?1:-1)*.32);
+  }
+ }
  function deactivate(car:Car){car.active=false;car.root.visible=false;car.parked=false;for(const officer of car.officers){officer.deployed=false;officer.root.visible=false;officer.shotAt=undefined;}}
  // Rendering has a strict player-relative range. Response routes, collisions,
  // targetability and pursuit keep running independently of mesh visibility.
@@ -90,6 +162,8 @@ export function createPolicePlay(o:PoliceOptions){
   if(!wanted){arrested=false;for(const car of cars)if(car.active&&!car.retreat){car.retreat=true;car.parked=false;withdraw(car,target.position);}}
   if(wanted&&lastWanted===0)for(const car of cars)if(car.active){car.retreat=false;car.replanAt=0;}
   lastWanted=wanted;
+  updatePatrols(target,wanted,dt);
+  if(arrested){updateVisibility(o.getTarget());return;}
   if(wanted&&!arrested&&time>=nextDispatch){const count=cars.filter(c=>c.active).length,required=wanted>=3?2:1;if(count<required){const car=cars.find(c=>!c.active)!;dispatch(car,target);}nextDispatch=time+3;}
   for(const car of cars){if(!car.active)continue;const flash=Math.sin(time*13)>0;car.red.emissiveIntensity=flash?2.4:.08;car.blue.emissiveIntensity=flash?.08:2.4;
    const distance=car.root.position.distanceTo(target.position);
@@ -111,7 +185,7 @@ export function createPolicePlay(o:PoliceOptions){
     else{direction.copy(target.position).sub(officer.root.position);officer.root.rotation.y=Math.atan2(direction.x,direction.z);officer.legs.forEach(leg=>leg.rotation.x=0);}
     from.copy(officer.root.position).y+=1.3;to.copy(target.position).y+=1.05;
     if(wanted>=3){officer.arrestTime=0;if(gap<=32&&time>=officer.nextShot){if(officer.shotAt===undefined){if(o.clear(from,to))officer.shotAt=time+.65;else officer.nextShot=time+.3;}else if(time>=officer.shotAt){officer.shotAt=undefined;officer.nextShot=time+1.5;if(o.enabled()&&o.wanted()>=3&&o.clear(from,to)){officer.flashUntil=time+.08;officer.flash.visible=true;shots++;o.damage(20);}}}else if(gap>32)officer.shotAt=undefined;}
-    else{officer.shotAt=undefined;if(!target.driving&&gap<1.55&&o.clear(from,to)){officer.arrestTime+=dt;if(officer.arrestTime>=1.1&&!arrested){arrested=true;arrests++;o.arrest();}}else officer.arrestTime=0;}
+    else{officer.shotAt=undefined;tryArrest(officer,target,dt);}
    }
   }
   updateVisibility(o.getTarget());
@@ -131,5 +205,5 @@ export function createPolicePlay(o:PoliceOptions){
   * The caller sweeps movement in substeps; this query handles at most 6 bodies. */
  function canOccupyVehicle(x:number,y:number,z:number,width:number,length:number,yaw:number){if(![x,y,z,width,length,yaw].every(Number.isFinite)||width<=0||length<=0)return false;Object.assign(probe,{x,y,z,yaw,width,length,height:1.85,round:false});return canOccupy();}
  function canOccupyPlayer(x:number,y:number,z:number){if(![x,y,z].every(Number.isFinite))return false;Object.assign(probe,{x,y,z,yaw:0,width:.68,length:.68,height:1.82,round:true});return canOccupy();}
- return{root,update,rayHit,meleeCandidates,hit,canOccupyVehicle,canOccupyPlayer,stats:()=>({renderDistance:POLICE_RENDER_DISTANCE,renderedCars:cars.filter(c=>c.root.visible).length,renderedOfficers:officers.filter(p=>p.root.visible).length,cars:cars.filter(c=>c.active).length,officers:officers.filter(p=>p.deployed&&p.health>0).length,shots,kills,arrests,forcedExits,plans,roadNodes:nodes.length,units:cars.map(c=>({active:c.active,retreat:c.retreat,parked:c.parked,position:c.root.position.toArray()})),people:officers.map(p=>({id:p.id,health:p.health,deployed:p.deployed,position:p.root.position.toArray(),aiming:p.shotAt!==undefined}))}),dispose(){for(const g of geometries)g.dispose();for(const m of materials)m.dispose();carAssets.dispose();root.removeFromParent();}};
+ return{root,update,witnessesAssault,rayHit,meleeCandidates,hit,canOccupyVehicle,canOccupyPlayer,stats:()=>({renderDistance:POLICE_RENDER_DISTANCE,renderedCars:cars.filter(c=>c.root.visible).length,renderedOfficers:officers.filter(p=>p.root.visible).length,cars:cars.filter(c=>c.active).length,officers:officers.filter(p=>p.deployed&&p.health>0).length,shots,kills,arrests,forcedExits,plans,roadNodes:nodes.length,units:cars.map(c=>({active:c.active,retreat:c.retreat,parked:c.parked,position:c.root.position.toArray()})),people:officers.map(p=>({id:p.id,health:p.health,deployed:p.deployed,position:p.root.position.toArray(),aiming:p.shotAt!==undefined}))}),dispose(){for(const g of geometries)g.dispose();for(const m of materials)m.dispose();carAssets.dispose();root.removeFromParent();}};
 }

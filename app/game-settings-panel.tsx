@@ -74,7 +74,7 @@ function MusicSettings({settings, onChange, musicState, onMusicPlay, onMusicPaus
   const status = activeState?.status ?? 'stopped';
   const playing = status === 'playing', loading = status === 'loading';
   const radio = source === 'radio';
-  const title = radio ? (settings.radioStation === 'chillsynth' ? '舒缓电子 · Chillsynth' : '霓虹夜行 · Synthwave') : '《维港夜行》';
+  const title = radio ? (settings.radioStation === 'chillsynth' ? '舒缓电子 · Chillsynth' : '霓虹夜行 · Synthwave') : settings.originalTrack==='night'?'《维港夜行》':'《中环散步》';
   const statusText = activeState?.message || (loading ? '正在连接，请稍候…' : playing ? '正在播放' : status === 'error' ? '暂时无法播放，请重试。' : '已停止 · 点击播放开始收听');
   const muteText = playing ? settings.masterVolume === 0 ? ' · 总音量已静音' : settings.musicVolume === 0 ? ' · 音乐音量已静音' : '' : '';
   return <div className="game-settings-music-row">
@@ -84,15 +84,18 @@ function MusicSettings({settings, onChange, musicState, onMusicPlay, onMusicPaus
         <label><input type="radio" name={`${id}-source`} value="original" checked={!radio} onChange={() => onChange({...settings, musicSource: 'original'})}/><span>原创音乐</span></label>
         <label><input type="radio" name={`${id}-source`} value="radio" checked={radio} onChange={() => onChange({...settings, musicSource: 'radio'})}/><span>网络电台</span></label>
       </div>
-      <p className="game-settings-description" id={`${id}-help`}>默认不自动播放，不影响音效。切换来源后，点击播放开始收听。</p>
+      <p className="game-settings-description" id={`${id}-help`}>开始漫游时播放原创配乐。切换曲目或电台后，点播放试听。</p>
     </fieldset>
+    {!radio && <div className="game-settings-station"><label htmlFor={`${id}-track`}>选择配乐</label><select id={`${id}-track`} value={settings.originalTrack} onChange={event=>onChange({...settings,originalTrack:event.target.value as GameSettings['originalTrack']})}>
+      <option value="promenade">中环散步</option><option value="night">维港夜行</option>
+    </select></div>}
     {radio && <div className="game-settings-station"><label htmlFor={`${id}-station`}>选择电台</label><select id={`${id}-station`} value={settings.radioStation} onChange={event => onChange({...settings, radioStation: event.target.value as GameSettings['radioStation']})}>
       <option value="nightride">霓虹夜行 · Synthwave</option>
       <option value="chillsynth">舒缓电子 · Chillsynth</option>
     </select></div>}
     <div className={`game-settings-music-player is-${status}`}>
       <div className="game-settings-music-art" aria-hidden="true"><span/><span/><span/><span/><span/></div>
-      <div className="game-settings-music-copy"><strong>{title}</strong><span>{radio ? 'Nightride FM · 网络直播' : '90 BPM · 轻柔电子器乐'}</span></div>
+      <div className="game-settings-music-copy"><strong>{title}</strong><span>{radio ? 'Nightride FM · 网络直播' : settings.originalTrack==='night'?'90 BPM · 轻柔电子器乐':'112 BPM · 电钢琴与木琴'}</span></div>
       <button type="button" className="game-settings-music-button" disabled={playing || loading ? !onMusicPause : !onMusicPlay} onClick={playing || loading ? onMusicPause : onMusicPlay}>
         <span aria-hidden="true">{playing ? 'Ⅱ' : loading ? '×' : '▷'}</span>{playing ? '暂停' : loading ? '取消' : status === 'error' ? '重试播放' : '播放'}
       </button>

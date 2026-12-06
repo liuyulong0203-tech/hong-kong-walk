@@ -80,7 +80,7 @@ function checkFacadeFrames(model,glass,label){
   counts[label+'Vertical']+=vertical;counts[label+'Horizontal']+=horizontal;
 }
 
-let checkedShaders=0,occupancyShader,sharedClock;const models=[];
+let checkedShaders=0,rowShaders=0,sharedClock;const models=[];
 for(const kind of ['lippo-low','lippo-high','lippo-base']){
   const record=manifest.landmarks.find(b=>b.kind===kind);assert(record,'actual city contains '+kind);
   const model=landmarkModel(record);model.userData.cityBuilding=true;const city=new T.Group();city.add(model);
@@ -99,11 +99,18 @@ for(const kind of ['lippo-low','lippo-high','lippo-base']){
   for(const item of originals){assert.strictEqual(item.mesh.geometry,item.geometry);assert.equal(item.mesh.geometry.attributes.position.count,item.count);assert.strictEqual(item.mesh.material,item.material,'photo optics remain intact through PBR upgrade');}
   const keys=glass.map(o=>o.material.customProgramCacheKey()),versions=glass.map(o=>o.material.version);
   for(const mesh of glass){
-    const s=shader(mesh.material);assert(mesh.material.customProgramCacheKey().endsWith('/pane-grid'));
+    const s=shader(mesh.material);const isTower=kind!=='lippo-base';assert(mesh.material.customProgramCacheKey().endsWith(isTower?'/lippo-rows':'/pane-grid'));
     assert(s.vertexShader.includes('cityNightCell=uv;'),'light windows use real pane coordinates');
-    assert(s.fragmentShader.includes('float nightPane=cityNightRectangle'),'each lit pane has a bounded aperture');
+    if(isTower){
+      const rows=s.uniforms.cityOfficeRows.value;
+      close(rows.x,record.b,'storeys start at the building base');
+      close(rows.y,2*1.96*(lippoWings(record.h)[0].height/37),'two glass courses per office floor');
+      assert(s.fragmentShader.includes('float floorKey=cityNightHash(vec2(storey,13.9))'));
+      assert(s.fragmentShader.includes('occupied*run*strip')&&!s.fragmentShader.includes('float nightRoom='),'office lighting forms continuous horizontal runs');
+      rowShaders++;
+    }else assert(s.fragmentShader.includes('float nightPane=cityNightRectangle'),'podium windows retain their bounded panes');
     assert(!s.fragmentShader.includes('nightBlend')&&!s.fragmentShader.includes('cityNightRegionOccupied'),'Lippo must never use the blurry 9m-wide fallback');
-    if(!sharedClock)sharedClock=s.uniforms.cityNightFactor;assert(s.uniforms.cityNightFactor);occupancyShader??=s.fragmentShader;checkedShaders++;
+    if(!sharedClock)sharedClock=s.uniforms.cityNightFactor;assert(s.uniforms.cityNightFactor);checkedShaders++;
   }
   for(const factor of [0,1,.4,1])night.update(factor);
   assert.deepEqual(glass.map(o=>o.material.customProgramCacheKey()),keys);assert.deepEqual(glass.map(o=>o.material.version),versions,'clock changes reuse the compiled pane shader');
@@ -111,12 +118,5 @@ for(const kind of ['lippo-low','lippo-high','lippo-base']){
   night.dispose();glazing.dispose();release(model);
 }
 
-// Read selection thresholds from the actual Lippo shader. Stable binary
-// occupancy should leave the majority of room interiors completely dark.
-const roomThreshold=Number(/step\(([-.\d]+),nightRoom\)/.exec(occupancyShader)[1]),officeThreshold=Number(/nightOffice=step\(([-.\d]+),/.exec(occupancyShader)[1]),officeWidth=Number(/floor\(nightIndex.x\/([.\d]+)\)/.exec(occupancyShader)[1]);
-const fract=x=>x-Math.floor(x),hash=(x,y)=>{let a=fract(x*.1031),b=fract(y*.1031),c=a;const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return fract((a+b)*c);};
-let occupied=0,total=0;for(let row=-100;row<100;row++)for(let column=-300;column<300;column++){
-  occupied+=+(hash(Math.floor(column/officeWidth)+83.1,row+41.7)>=officeThreshold||hash(column+19.7,row+7.3)>=roomThreshold);total++;
-}
-assert(Math.abs(occupied/total-.4)<.015,'approximately 40% of Lippo rooms are lit');
-console.log(JSON.stringify({status:'passed',...counts,checkedShaders,occupancy:occupied/total,sampledRooms:total,models,scenarios:['actual outer/return frame centers','mirrored wings and all three C bands','core and terraced podium UV boundaries','PBR metadata preservation','bounded 40% pane lighting without soft regions','unchanged material batching']}));
+assert.equal(rowShaders,4,'both projecting wings and recessed cores use office rows on both towers');
+console.log(JSON.stringify({status:'passed',...counts,checkedShaders,rowShaders,models}));

@@ -33,7 +33,10 @@ export function bridgeLayout(bridges:Bridge[]){
    const next=n.edges.find(edge=>edge!==e)!,p=next.a===n?next.b.p:next.a.p,d=distance(n.p,p),ax=-(p[2]-n.p[2])/d,az=(p[0]-n.p[0])/d,den=1+nx*ax+nz*az;
    if(den>.15){nx=(nx+ax)/den;nz=(nz+az)/den;}
   }
-  const planes=[e.bridge.source.bocMergePlane,e.bridge.source.bocForkPlane].filter(Boolean) as BocMergePlane[],merge=planes.find(p=>bocLippoMergeWeight(center[0],center[2],p)>0),ny=merge?bocLippoMergeWeight(center[0],center[2],merge)*merge.grade*(nx*merge.dx+nz*merge.dz):0;
+  const planes=[e.bridge.source.bocMergePlane,e.bridge.source.bocForkPlane].filter(Boolean) as BocMergePlane[],merge=planes.find(p=>bocLippoMergeWeight(center[0],center[2],p)>0);
+  const landing=e.bridge.source.roadLanding as {x:number;z:number;gx:number;gz:number;blend:number}|undefined;
+  const bank=landing?Math.max(0,1-Math.hypot(center[0]-landing.x,center[2]-landing.z)/landing.blend)*(landing.gx*nx+landing.gz*nz):0;
+  const ny=merge?bocLippoMergeWeight(center[0],center[2],merge)*merge.grade*(nx*merge.dx+nz*merge.dz):bank;
   return {center,left:[center[0]-nx*w,center[1]-ny*w,center[2]-nz*w],right:[center[0]+nx*w,center[1]+ny*w,center[2]+nz*w]};
  }
  edges.forEach(e=>{e.start=portal(e,e.a,e.b);e.end=portal(e,e.b,e.a);});

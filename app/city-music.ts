@@ -1,5 +1,6 @@
 import type {GameSettings} from './game-settings';
 import {createSettingsAudioBus} from './settings-runtime';
+import {PROMENADE} from './promenade-score';
 import {ORIGINAL_CITY_MUSIC,renderOriginalCityMusic} from './original-city-music';
 
 export type MusicState={status:'stopped'|'loading'|'playing'|'error';message:string;source:'original'|'radio';title:string};
@@ -11,13 +12,14 @@ const LOAD_TIMEOUT_MS=15000;
 
 /** Playback belongs to this page session. Merely reading settings never requests audio. */
 export function createCityMusic(initialSettings:GameSettings){
+ let pausedByPlayer=false;
  let settings={...initialSettings},disposed=false,generation=0;
  let context:AudioContext|null=null,bus:ReturnType<typeof createSettingsAudioBus>|null=null;
  let original:AudioBufferSourceNode|null=null,radio:HTMLAudioElement|null=null;
  let timeout:ReturnType<typeof setTimeout>|null=null,detachRadio:(()=>void)|null=null;
  let finishPending:(()=>void)|null=null,pending:Promise<void>|null=null;
  const listeners=new Set<(state:MusicState)=>void>();
- const selected=()=>settings.musicSource==='radio'?CITY_RADIO_STATIONS[settings.radioStation]:{title:ORIGINAL_CITY_MUSIC.title,url:''};
+ const selected=()=>settings.musicSource==='radio'?CITY_RADIO_STATIONS[settings.radioStation]:{title:settings.originalTrack==='night'?ORIGINAL_CITY_MUSIC.title:PROMENADE.title,url:''};
  let state:MusicState={status:'stopped',message:'点击播放开启音乐。',source:settings.musicSource,title:selected().title};
  const gain=()=>Math.max(0,Math.min(100,settings.masterVolume))/100*Math.max(0,Math.min(100,settings.musicVolume))/100;
  function publish(status:MusicState['status'],message:string){
@@ -49,7 +51,7 @@ export function createCityMusic(initialSettings:GameSettings){
  }
  function setSettings(next:GameSettings){
   if(disposed)return;
-  const changed=next.musicSource!==settings.musicSource||next.radioStation!==settings.radioStation;
+  const changed=next.musicSource!==settings.musicSource||next.radioStation!==settings.radioStation||next.originalTrack!==settings.originalTrack;
   settings={...next};
   if(changed)pauseWith('已切换音源，点击播放开始收听。');
   updateVolume();
@@ -58,7 +60,7 @@ export function createCityMusic(initialSettings:GameSettings){
   if(disposed||state.status==='playing')return Promise.resolve();
   if(document.hidden){pauseWith('请返回网页后点击播放。');return Promise.resolve();}
   if(pending)return pending;
-  cleanup();const id=generation;
+  pausedByPlayer=false;cleanup();const id=generation;
   publish('loading',settings.musicSource==='radio'?'正在连接电台…':'正在准备原创音乐…');
   const completion=new Promise<void>(resolve=>{finishPending=resolve;});pending=completion;armTimeout(id);
   const current=()=>!disposed&&id===generation;
@@ -109,7 +111,7 @@ export function createCityMusic(initialSettings:GameSettings){
     const activeContext=context;updateVolume();
     // Resume in the click handler, before waiting for the cached offline composition.
     const resumed=activeContext.resume();
-    void Promise.all([resumed,renderOriginalCityMusic()]).then(([,buffer])=>{
+    void Promise.all([resumed,renderOriginalCityMusic(settings.originalTrack,activeContext)]).then(([,buffer])=>{
      if(!current())return;
      const source=activeContext.createBufferSource();original=source;source.buffer=buffer;source.loop=true;source.connect(bus!.input);source.start();playing();
     }).catch(failed);
@@ -121,7 +123,7 @@ export function createCityMusic(initialSettings:GameSettings){
  const pageHide=()=>{if(state.status==='playing'||state.status==='loading')pauseWith('页面已离开，音乐已暂停。');};
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',pageHide);
  return {
-  setSettings,play,pause(){if(!disposed)pauseWith('音乐已暂停。');},getState:():MusicState=>({...state}),
+  setSettings,play,startGameplay(){if(!pausedByPlayer&&settings.musicSource==='original')void play();},pause(){if(!disposed){pausedByPlayer=true;pauseWith('音乐已暂停。');}},getState:():MusicState=>({...state}),
   subscribe(listener:(state:MusicState)=>void){if(!disposed)listeners.add(listener);return()=>{listeners.delete(listener);};},
   dispose(){if(disposed)return;disposed=true;cleanup();state={...state,status:'stopped',message:'音乐已停止。'};document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',pageHide);listeners.clear();bus?.dispose();bus=null;if(context&&context.state!=='closed')void context.close().catch(()=>{});context=null;},
  };

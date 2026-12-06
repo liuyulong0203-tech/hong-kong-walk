@@ -94,5 +94,10 @@ export function createGameClock({hour = 13, now, day = 1}: {hour?: number; now: 
     return rebase(lastNow);
   }
 
-  return {advance, setPaused, setHour, rebase, snapshot};
+  function skipHours(hours:number, nowMs:number){
+    advance(nowMs);
+    totalMinutes+=finite(hours,'hours')*60;
+    return rebase(lastNow);
+  }
+  return {advance, setPaused, setHour, skipHours, rebase, snapshot};
 }

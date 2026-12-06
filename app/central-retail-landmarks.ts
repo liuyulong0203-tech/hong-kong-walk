@@ -54,8 +54,8 @@ export function buildPrinceChanel(b:Building,env?:T.Texture,night:NightMaterial[
  const towerStone=new T.MeshStandardMaterial({name:'Prince_original_pale_window_grid',color:0xc8c6bb,roughness:.83});
  const black=new T.MeshStandardMaterial({name:'Prince_Chanel_black_folded_frame',color:0x171d1f,metalness:.26,roughness:.49});
  const joints=new T.MeshStandardMaterial({name:'Prince_Chanel_fine_panel_joints',color:0xaeb3af,roughness:.88});
- const officeGlass=new T.MeshPhysicalMaterial({name:'Prince_upper_office_glass',color:0x46585a,metalness:.15,roughness:.27,envMap:env??null,envMapIntensity:.38});officeGlass.userData.preserveOptics=true;officeGlass.userData.photoGlazing=true;
- const display=lit(night,new T.MeshPhysicalMaterial({name:'Prince_Chanel_retail_glass',color:0x4f625e,metalness:.08,roughness:.15,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide,envMap:env??null,envMapIntensity:.48,emissive:0xcfc0a0}),.015,.16);display.userData.preserveOptics=true;display.userData.photoGlazing=true;
+ const officeGlass=new T.MeshPhysicalMaterial({name:'Prince_upper_office_glass',color:0x46585a,metalness:.15,roughness:.27,envMap:env??null,envMapIntensity:.38});officeGlass.userData.architecturalPaneGrid=true;officeGlass.userData.officeWindowFinish='neutral';officeGlass.userData.preserveOptics=true;officeGlass.userData.photoGlazing=true;
+ const display=lit(night,new T.MeshPhysicalMaterial({name:'Prince_Chanel_retail_glass',color:0x4f625e,metalness:.08,roughness:.15,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide,envMap:env??null,envMapIntensity:.48,emissive:0xcfc0a0}),.015,.16);display.userData.nightLighting=false;display.userData.preserveOptics=true;display.userData.photoGlazing=true;
  const warm=lit(night,new T.MeshStandardMaterial({name:'Prince_Chanel_showcase_and_soffit_lights',color:0xcdb991,emissive:0xffdfaa,roughness:.63}),.06,1.1);
  const faces=[{len:w,out:d/2,a:0},{len:d,out:w/2,a:Math.PI/2},{len:w,out:d/2,a:Math.PI},{len:d,out:w/2,a:-Math.PI/2}];
  for(let faceIndex=0;faceIndex<faces.length;faceIndex++){
@@ -64,7 +64,8 @@ export function buildPrinceChanel(b:Building,env?:T.Texture,night:NightMaterial[
   // Existing tower height and footprint, with the photograph's recessed square
   // window grid. Long continuous piers/bands keep this under 4k triangles.
   const podium=top+.3,levels=19,pitch=(h-podium-1)/levels,cols=Math.max(8,Math.round(f.len/2.5));
-  g.quad(at(-f.len/2,podium,f.out-.34),at(f.len/2,podium,f.out-.34),at(f.len/2,h-.75,f.out-.34),at(-f.len/2,h-.75,f.out-.34),officeGlass);
+  const phase=faceIndex*64,rows=(h-.75-podium)/pitch;
+  g.quad(at(-f.len/2,podium,f.out-.34),at(f.len/2,podium,f.out-.34),at(f.len/2,h-.75,f.out-.34),at(-f.len/2,h-.75,f.out-.34),officeGlass,[[phase,0],[phase+cols,0],[phase+cols,rows],[phase,rows]]);
   for(let j=0;j<=cols;j++)box(-f.len/2+j*f.len/cols,podium,f.out-.02,.47,h-podium,.60,towerStone);
   for(let row=0;row<=levels;row++)box(0,podium+row*pitch,f.out-.01,f.len,.48,.62,towerStone);
   // Street level has recessed dark shopfronts and individual illuminated

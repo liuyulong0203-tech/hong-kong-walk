@@ -25,8 +25,11 @@ export function lippoCrownFins(core:Ring,bottom:number,height:number){
  }
  return fins;
 }
-export function buildLippo(height=186){
+export function buildLippo(height=186,base=0){
  const k=new PhotoGeometry(),m=palette(),top=height-6.8,wings=lippoWings(height);
+ m.glass.userData.officeWindowFinish='lippo';
+ // The same office floor continues around each folded wing and its inset core.
+ m.glass.userData.officeRows={base,pitch:2*1.96*(wings[0].height/37),seed:height>=180?0:128};
  m.glass.color.setHex(0x78949e);m.glass.roughness=.16;m.glass.metalness=.56;
  m.frame.color.setHex(0xb4bfbe);m.frame.roughness=.38;
  const recess=m.glass.clone();recess.name='Lippo_recessed_blue_gray_Glass';recess.color.setHex(0x425c68);recess.roughness=.21;

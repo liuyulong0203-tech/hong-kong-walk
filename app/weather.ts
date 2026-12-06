@@ -66,6 +66,7 @@ export function createWeather(scene:T.Scene,renderer:T.WebGLRenderer,camera:T.Ca
  function snapshot(){const c=climateAt(seconds,durations),time=clock.snapshot();const weatherName=['晴天','晴天','阴天','雨天','乌云大风','晴天'][c.index];return {...c,...time,...atmosphereAt(time.hour,c.rain),name:(time.nightFactor>.5?'夜间 · ':'')+weatherName};}
  function setHour(hour:number){clock.setHour(hour,performance.now());shadowDirection.set(0,0,0);}
  return {
+ skipHours(hours:number){clock.skipHours(hours,performance.now());shadowDirection.set(0,0,0);},
  setClockPaused(value:boolean){clock.setPaused(value,performance.now());lastTime=performance.now();},
  get grip(){return grip;},get nightFactor(){return clock.snapshot().nightFactor;},snapshot,
  reset(){seconds=0;clock.setHour(13,performance.now());lastTime=performance.now();},

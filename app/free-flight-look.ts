@@ -1,19 +1,21 @@
+import {createHorizontalEdgeTurn} from './horizontal-edge-turn';
 import * as T from 'three';
 
 /** Left drag looks around; right drag translates in the camera's image plane. */
 export function createFreeFlightLook(canvas:HTMLCanvasElement,camera:T.PerspectiveCamera,active:()=>boolean,turn:(dx:number,dy:number)=>void){
  let pointer:number|null=null,button=0,x=0,y=0;
  const right=new T.Vector3(),up=new T.Vector3();
- function stop(){const id=pointer;pointer=null;if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}
+ const edge=createHorizontalEdgeTurn(canvas,()=>pointer!==null&&button===0&&active(),dx=>turn(dx,0));
+ function stop(){edge.stop();const id=pointer;pointer=null;if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}
  function start(e:PointerEvent){
   if(!active()||pointer!==null||(e.button!==0&&e.button!==2))return;
-  pointer=e.pointerId;button=e.button;x=e.clientX;y=e.clientY;e.preventDefault();canvas.setPointerCapture(pointer);
+  pointer=e.pointerId;button=e.button;x=e.clientX;y=e.clientY;e.preventDefault();canvas.setPointerCapture(pointer);if(button===0&&e.pointerType==='mouse')edge.update(x);
  }
  function move(e:PointerEvent){
   if(pointer!==e.pointerId)return;
   if(!active()||!(e.buttons&(button===2?2:1))){stop();return;}
   const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;
-  if(button===0)turn(dx,dy);
+  if(button===0){turn(dx,dy);if(e.pointerType==='mouse')edge.update(x);}
   else{
    // A bounded view distance keeps panning controllable both at street and skyline height.
    const distance=T.MathUtils.clamp(Math.abs(camera.position.y)*.65,12,400);

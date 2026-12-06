@@ -49,7 +49,7 @@ const makeWorldControls = new Function('weather', 'camera', 'sun', `
   const noop=()=>{},architecture={active:false},setArchitectureMode=noop,leaveDistrict=noop,setMode=noop,setMapOpen=noop;
   const waterPlay={stop:noop},pistolPlay={stop:noop},toys={exit:noop},keys=new Set();
   const player={setInputEnabled:noop,resetPose:noop,root:{visible:true}},updateOpeningCamera=noop,setGameSettings=noop,glazing={invalidate:noop};
-  const visitHendersonLevel=noop,visit=noop,seedStarterPickup=noop;
+  const enterGardenRoadStreet=noop,visit=noop;
   ${worldHandlers}
   return {setOpening,setPresentation,startExperience};
 `);

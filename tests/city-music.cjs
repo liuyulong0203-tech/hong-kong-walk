@@ -41,5 +41,13 @@ const flush=async()=>{await Promise.resolve();await Promise.resolve();await Prom
  supportedTypes={'audio/mpeg':'','audio/ogg; codecs="opus"':'probably'};request=radioMusic.play();const preferredOgg=audios.at(-1);assert(preferredOgg.src.endsWith('.ogg'),'an Ogg-only browser must not request MP3 first');preferredOgg.playRequest.resolve();await request;assert.equal(radioMusic.getState().status,'playing');radioMusic.pause();
  supportedTypes={'audio/mpeg':'probably','audio/ogg; codecs="opus"':'probably'};request=radioMusic.play();const rejectedMp3=audios.at(-1);rejectedMp3.playRequest.reject(Object.assign(new Error('unsupported'),{name:'NotSupportedError'}));await flush();const successfulOgg=audios.at(-1);assert(successfulOgg.src.endsWith('.ogg'));successfulOgg.playRequest.resolve();await request;assert.equal(radioMusic.getState().status,'playing','one supported alternate can recover playback');radioMusic.pause();
  supportedTypes={};const beforeUnsupported=audios.length;await radioMusic.play();assert.equal(radioMusic.getState().status,'error');assert.equal(audios.length,beforeUnsupported+1);assert.equal(audios.at(-1).src,'','unsupported codecs fail without any stream request');radioMusic.dispose();
+ const entry=createCityMusic(DEFAULT_GAME_SETTINGS);
+ entry.startGameplay();const job=renders.at(-1),atEntry=renders.length;
+ entry.startGameplay();assert.equal(renders.length,atEntry);
+ assert.equal(entry.getState().title,'中环散步');job.resolve({});await flush();
+ assert.equal(entry.getState().status,'playing');
+ entry.pause();entry.startGameplay();assert.equal(entry.getState().status,'stopped','resume must respect explicit pause');
+ entry.setSettings({...DEFAULT_GAME_SETTINGS,originalTrack:'night'});assert.equal(entry.getState().title,'维港夜行');
+ entry.dispose();
  console.log(JSON.stringify({status:'passed',scenarios:['no autoplay or prefetch','manual original/radio play','loading deduplication','master/music mute','source/station switch','pending cancellation races','radio errors','15 second timeout','buffering timeout','visibility/pagehide pause','permission retry','capability-based format choice','single alternate format fallback','stale fallback events','cleanup']}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

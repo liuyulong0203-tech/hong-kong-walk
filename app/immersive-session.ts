@@ -3,7 +3,7 @@ export const INITIAL_IMMERSIVE_STATE:ImmersiveState={locked:false,fullscreen:fal
 
 /** Coordinates browser presentation only. The existing walking/driving/aim
  * controllers remain the sole owners of pointer lock and camera movement. */
-export function createImmersiveSession(options:{canvas:()=>HTMLCanvasElement|null;captureLook:()=>void;onChange:(state:ImmersiveState)=>void;onFullscreenExit:()=>void;desktop?:()=>boolean}){
+export function createImmersiveSession(options:{canvas:()=>HTMLCanvasElement|null;captureLook:()=>void|Promise<void>;onChange:(state:ImmersiveState)=>void;onFullscreenExit:()=>void;desktop?:()=>boolean}){
  let playing=false,disposed=false,pending=false,fullscreenError=false,pointerExpected=false,wasFullscreen=!!document.fullscreenElement,request=0;
  let timer:ReturnType<typeof setTimeout>|undefined;
  const desktop=options.desktop??(()=>typeof matchMedia==='function'&&matchMedia('(any-pointer: fine)').matches);
@@ -20,7 +20,10 @@ export function createImmersiveSession(options:{canvas:()=>HTMLCanvasElement|nul
   const token=++request;clearTimer();emit();
   // Request lock before fullscreen: fullscreen may consume transient activation.
   // Both calls stay in the original click; neither waits for character loading.
-  if(pending){try{options.captureLook();}catch{pending=false;}}
+  if(pending){try{
+    const capture=options.captureLook();
+    if(capture)void capture.catch(()=>{if(token===request&&!disposed)pointerFailed();});
+   }catch{pending=false;}}
   if(!document.fullscreenElement){
    if(typeof document.documentElement.requestFullscreen!=='function'){fullscreenError=true;}
    else try{const result=document.documentElement.requestFullscreen();void Promise.resolve(result).then(()=>{if(token===request&&!disposed)fullscreenChanged();}).catch(()=>{if(token===request&&!disposed){fullscreenError=true;emit();}});}catch{fullscreenError=true;}
