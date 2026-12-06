@@ -8,7 +8,7 @@ export function showLandmark(host: HTMLElement) {
     <article class="landmark-note">
       <h1>国际金融中心二期</h1>
       <p>开源模型 · 拖动旋转，滚动缩放</p>
-      <a href="https://hk.liuyulong0203.chatgpt.site">进入完整香港漫游 ↗</a>
+      <a href="https://wander-hk.github.io/hong-kong-walk/">进入完整香港漫游 ↗</a>
       <small>本地完整漫游需要自备角色与载具等素材，见仓库 README。</small>
     </article>`;
   const surface = host.querySelector<HTMLElement>('.landmark-scene')!;

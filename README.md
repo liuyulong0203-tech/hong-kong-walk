@@ -2,7 +2,7 @@
 
 在浏览器中步行、驾驶，探索香港中环与维多利亚港。使用 Three.js 渲染地形、建筑、街道和交通，React 提供地图、角色选择及交互界面。
 
-**[在线试玩](https://hk.liuyulong0203.chatgpt.site)** · [数据与素材署名](THIRD_PARTY.md)
+**[在线试玩](https://wander-hk.github.io/hong-kong-walk/)** · [数据与素材署名](THIRD_PARTY.md)
 
 ## 源码版本
 
